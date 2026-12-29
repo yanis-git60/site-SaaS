@@ -1,0 +1,13 @@
+{
+  "supplier": {
+    "id": "N° opération", "account": "Compte final", "ref": "Réf. abonnement",
+    "offer": "Produit", "month": "Période", "start": "Du", "end": "Au",
+    "qty": "Licences actives", "amount": "Coût total HT"
+  },
+  "sales": {
+    "id": "Ligne", "account": "Code client", "ref": "Contrat",
+    "offer": "Service", "month": "Mois facturé", "start": "Début", "end": "Fin",
+    "qty": "Qté prévue", "amount": "Total HT"
+  },
+  "terms": []
+}

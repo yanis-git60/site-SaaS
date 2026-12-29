@@ -1,0 +1,530 @@
+{
+  "supplier": {
+    "id": "N° opération",
+    "account": "Compte final",
+    "ref": "Réf. abonnement",
+    "offer": "Produit",
+    "month": "Période",
+    "start": "Du",
+    "end": "Au",
+    "qty": "Licences actives",
+    "amount": "Coût total HT"
+  },
+  "sales": {
+    "id": "Ligne",
+    "account": "Code client",
+    "ref": "Contrat",
+    "offer": "Service",
+    "month": "Mois facturé",
+    "start": "Début",
+    "end": "Fin",
+    "qty": "Qté prévue",
+    "amount": "Total HT"
+  },
+  "terms": [
+    {
+      "account": "CL-0014",
+      "ref": "AB-00421",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0003",
+      "ref": "AB-00422",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0008",
+      "ref": "AB-00423",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00424",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00425",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0001",
+      "ref": "AB-00426",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0008",
+      "ref": "AB-00427",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00428",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0007",
+      "ref": "AB-00429",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0011",
+      "ref": "AB-00430",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0006",
+      "ref": "AB-00431",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0011",
+      "ref": "AB-00432",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00433",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0011",
+      "ref": "AB-00434",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0012",
+      "ref": "AB-00435",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0004",
+      "ref": "AB-00436",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00437",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00438",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00439",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0007",
+      "ref": "AB-00440",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0009",
+      "ref": "AB-00441",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0003",
+      "ref": "AB-00442",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00443",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0013",
+      "ref": "AB-00444",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0009",
+      "ref": "AB-00445",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0012",
+      "ref": "AB-00446",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0001",
+      "ref": "AB-00447",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0015",
+      "ref": "AB-00448",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0010",
+      "ref": "AB-00449",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0016",
+      "ref": "AB-00450",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0009",
+      "ref": "AB-00451",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0001",
+      "ref": "AB-00452",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0009",
+      "ref": "AB-00453",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0015",
+      "ref": "AB-00454",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0007",
+      "ref": "AB-00455",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0011",
+      "ref": "AB-00456",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0013",
+      "ref": "AB-00457",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0002",
+      "ref": "AB-00458",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0004",
+      "ref": "AB-00459",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0002",
+      "ref": "AB-00460",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0005",
+      "ref": "AB-00461",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0004",
+      "ref": "AB-00462",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0013",
+      "ref": "AB-00463",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0006",
+      "ref": "AB-00464",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0008",
+      "ref": "AB-00465",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0004",
+      "ref": "AB-00466",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0001",
+      "ref": "AB-00467",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00468",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0001",
+      "ref": "AB-00469",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00470",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0009",
+      "ref": "AB-00471",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0016",
+      "ref": "AB-00472",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0014",
+      "ref": "AB-00473",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0007",
+      "ref": "AB-00474",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0003",
+      "ref": "AB-00475",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0008",
+      "ref": "AB-00476",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0007",
+      "ref": "AB-00477",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0010",
+      "ref": "AB-00478",
+      "offer": "Accès distant",
+      "month": "11/2026",
+      "monthly": "11,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0004",
+      "ref": "AB-00479",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0012",
+      "ref": "AB-00480",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0017",
+      "ref": "AB-00481",
+      "offer": "Bureau Équipe",
+      "month": "11/2026",
+      "monthly": "18,50",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0008",
+      "ref": "AB-00482",
+      "offer": "Sauvegarde Pro",
+      "month": "11/2026",
+      "monthly": "60,00",
+      "rule": "calendar"
+    },
+    {
+      "account": "CL-0021",
+      "ref": "AB-00484",
+      "offer": "Courrier Plus",
+      "month": "11/2026",
+      "monthly": "7,90",
+      "rule": "calendar"
+    }
+  ]
+}

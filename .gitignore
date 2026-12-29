@@ -1,0 +1,12 @@
+prive/
+.venv*/
+__pycache__/
+node_modules/
+.DS_Store
+*.log
+dist/
+.cache/
+.env*
+~$*
+*.tmp
+.ruff_cache/
