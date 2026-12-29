@@ -1,0 +1,22 @@
+{
+  "results": [
+    "webkit 1440 × 900",
+    "webkit 1366 × 768",
+    "webkit 1024 × 768",
+    "webkit 768 × 1024",
+    "webkit 390 × 844",
+    "webkit 360 × 800",
+    "chromium 1440 × 900",
+    "chromium 1366 × 768",
+    "chromium 1024 × 768",
+    "chromium 768 × 1024",
+    "chromium 390 × 844",
+    "chromium 360 × 800"
+  ],
+  "stats": {
+    "axe": 10,
+    "downloads": 36,
+    "layout": 180
+  },
+  "errors": []
+}

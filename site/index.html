@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôle de facturation Excel et CSV pour l’infogérance · {{nom}}</title>
+<meta name="description" content="Avant la clôture, comparez vos achats de licences à la préfacturation. Explorez un exemple chiffré et téléchargez le rapport Excel. Première mission à {{prix}} € HT.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#faf9f4">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="12 licences achetées. 10 à facturer. · {{nom}}">
+<meta property="og:description" content="Découvrez comment vérifier vos achats et votre préfacturation avant la clôture. Contrôle Excel à {{prix}} € HT.">
+<meta property="og:image" content="./partage.png">
+<meta property="og:image:alt" content="Exemple fictif d’un contrôle Excel entre 12 licences achetées et 10 prévues à la vente">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./signe.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/italique.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./demo.js"></script>
+</head>
+<body id="haut">
+{{icons}}
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header id="entete"><div class="wrap bar">
+<a class="brand" href="#haut"><img src="./signe.svg" alt="" width="34" height="34">{{nom}}</a>
+<nav id="nav" aria-label="Navigation principale"><a href="#demo">La démo</a><a href="#prestation">La prestation</a><a href="#tarif">Tarif</a><a href="#questions">Questions</a></nav>
+<a class="btn small" href="#contact"><span>Demander une démo</span><span class="short">Démo 15 min</span></a>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">{{i-menu}}</button>
+</div></header>
+<main id="contenu">
+<section class="hero"><div class="wrap intro">
+<div class="pitch">
+<p class="intro-label">Contrôle de facturation <span>·</span> Excel et CSV</p>
+<h1>12 licences achetées.<br> <em>10 à facturer.<svg aria-hidden="true" viewBox="0 0 380 20" preserveAspectRatio="none"><path d="M3 15Q153-3 374 10 193 2 3 18zm55 3q137-9 251-7Q212 7 58 18Z"/></svg></em></h1>
+<p class="question">Où sont passées les deux autres&nbsp;?</p>
+<p class="lead">Avant la clôture, je compare votre relevé fournisseur à votre préfacturation. Je vous rends un classeur Excel qui indique quelles lignes vérifier et pourquoi.</p>
+<div class="actions"><a href="#demo" id="explore" class="btn">{{i-table}}Explorer l’exemple</a><a href="#contact" class="text-link">Demander une démo de 15&nbsp;min</a></div>
+<p class="price-line">Première mission <span>·</span> <b>{{prix}}&nbsp;€ HT</b> <span>·</span> Sans abonnement</p>
+</div>
+<div class="paper" role="region" aria-label="Aperçu du contrôle de novembre">
+<div class="switch" aria-label="Cas à comparer" role="group">
+<button data-example="quantity" aria-pressed="true">Quantité</button>
+<button data-example="duplicate" aria-pressed="false">Doublon</button>
+<button data-example="prorata" aria-pressed="false">Prorata</button>
+</div>
+<div class="paper-body">
+<svg class="clip" viewBox="0 0 40 95" aria-hidden="true">
+<defs><linearGradient id="metal"><stop stop-color="#878777"/><stop offset=".23" stop-color="#deddd2"/><stop offset=".57" stop-color="#acaca3"/><stop offset=".86" stop-color="#f6f5ee"/><stop offset="1" stop-color="#86857b"/></linearGradient>
+<path id="wire" d="M31 19v-1C31 0 6 0 6 18v53c0 20 21 20 21 0V30c0-12-13-12-13 0v34"/></defs>
+<g fill="none" stroke-linecap="round"><use href="#wire" stroke="#828278" stroke-width="4"/><use href="#wire" stroke="url(#metal)" stroke-width="2.8"/><use href="#wire" transform="translate(-.6 -.35)" stroke="white" opacity=".8" stroke-width=".8"/></g>
+</svg>
+<div class="paper-head"><h2>Clôture de novembre 2026</h2><span>Données fictives</span></div>
+<div id="previews">{{previews}}</div>
+</div>
+</div>
+</div></section>
+
+<section class="demo section" id="demo" aria-labelledby="titre-demo">
+<div class="wrap">
+<div class="heading"><div><h2 id="titre-demo" tabindex="-1">À vous de <em>vérifier la ligne.</em></h2>
+<p>Retrouvez les lignes des deux fichiers, consultez le calcul ou essayez une correction.</p></div>
+<button class="subtle" id="reset">{{i-reset}}Réinitialiser</button></div>
+<div id="workspace">
+<noscript><p>Le contrôle interactif nécessite JavaScript. Les fichiers d’exemple sont disponibles en téléchargement ci-dessous.</p></noscript><p>Sur {{total}} dossiers fictifs de novembre 2026, {{ok}} sont conformes et {{review}} demandent une vérification. Une ligne sans abonnement est isolée.</p>
+<p>Pour AB-00481, la ligne 62 de chaque export donne (12 − 10) × 18,50 € = 37,00 € HT d’exposition théorique. Vérifiez les gratuités et les usages internes avant de décider.</p>
+</div>
+<div class="downloads" id="fichiers">
+<div><a class="btn" href="./controle-novembre-2026.xlsx" download>{{i-download}}Télécharger le rapport Excel</a><button class="text-link" id="see-sheets">Aperçu des cinq onglets</button><small>Exemple initial, sans vos simulations ni vos statuts.</small></div>
+<div><span>Les deux fichiers d’origine</span><div class="source-links"><a href="./fournisseur.csv" download>{{i-download}}Export fournisseur <span>CSV</span></a><a href="./prefacturation.xlsx" download>{{i-download}}Préfacturation <span>XLSX</span></a></div></div>
+</div>
+</div></section>
+
+<section id="prestation" class="section process"><div class="wrap">
+<div class="method">
+<div class="method-title"><h2>Comment je travaille<br><em>avec vous.</em></h2>
+<figure class="specimen" aria-label="Exemple de correspondance de colonnes pour un même abonnement">
+<div><span>Réf. abonnement</span><code>AB-00481</code></div>
+<div><span>Contrat</span><code>AB-00481</code></div>
+<figcaption><svg viewBox="0 0 170 36" aria-hidden="true"><path d="M2 0c0 35 74 9 83 33C88 9 163 36 168 1"/></svg>Le même abonnement</figcaption>
+</figure>
+</div>
+<div class="steps">
+<div class="step"><h3>On regarde vos deux exports.</h3><p>Chez votre fournisseur, la colonne s’appelle «&nbsp;Réf. abonnement&nbsp;». Chez vous, c’est «&nbsp;Contrat&nbsp;». On vérifie ensemble qu’elles désignent bien la même chose, puis on fixe la période et les règles à appliquer.</p></div>
+<div class="step"><h3>Je rapproche les lignes.</h3><p>Je compare les quantités, les dates de service et les montants prévus. Si deux noms se ressemblent mais qu’il manque une référence, je mets la ligne de côté.</p></div>
+<div class="step"><h3>On passe les écarts en revue.</h3><p>Je vous montre comment retrouver chaque ligne dans les fichiers de départ. Vous décidez de la suite. Si le classeur demande un ajustement, une correction est comprise.</p></div>
+</div>
+</div>
+<aside class="privacy">{{i-lock}}<p><b>Aucun document à envoyer pour la démo.</b> Tout l’exemple est fictif. Pour une mission, nous convenons du mode de transfert et de la durée de conservation avant le premier partage.</p></aside>
+</div></section>
+<section class="offer section" id="tarif"><div class="wrap offer-grid">
+<div><p class="offer-label">Le tarif de la première mission</p><h2>{{prix}}&nbsp;€ <span>HT</span></h2><p>Une seule fois, sans abonnement.</p><a class="btn" href="#contact">{{i-calendar}}Demander une démo de 15 min</a></div>
+<div><h3>Ce que vous recevez</h3>
+<ul><li>Le contrôle de deux exports aux formats convenus</li>
+<li>Un classeur Excel avec la synthèse, le détail des écarts et les lignes rejetées</li>
+<li>Une note de décision avec les questions à poser avant de facturer</li>
+<li>Une démonstration et une correction dans le périmètre défini</li></ul>
+<p class="exclusions">Le prix exclut les connexions à vos logiciels, les formats supplémentaires et la maintenance illimitée.</p></div>
+</div></section>
+<section class="about"><div class="wrap">
+<div class="signature"><h2>{{nom}}</h2><p>Étudiant ingénieur à l’UTC · Essonne</p></div>
+<p>J’habite en Essonne et j’étudie à l’Université de technologie de Compiègne. J’utilise mon expérience en automatisation de données pour aider les petites équipes d’infogérance à pointer leurs factures. De notre premier échange à la remise du classeur, vous travaillez directement avec moi.</p>
+</div></section>
+<section id="questions" class="section"><div class="wrap faq">
+<div><h2>Vos questions<br> <em>avant de commencer.</em></h2></div>
+<div>
+<details><summary>Faut-il changer de logiciel ?{{i-plus}}</summary><p>Non. Je travaille à partir de deux exports Excel ou CSV convenus avec vous. Je ne me connecte pas à vos logiciels et je ne modifie aucun de vos systèmes.</p></details>
+<details><summary>Que se passe-t-il si les références diffèrent ?{{i-plus}}</summary><p>On vérifie ensemble s’il existe un identifiant commun ou une correspondance fiable. En cas de doute, la ligne est isolée. Deux noms proches ne suffisent pas à établir un lien.</p></details>
+<details><summary>Puis-je commencer sans transmettre de facture ?{{i-plus}}</summary><p>Oui. Pour les 15 premières minutes, décrivez simplement les fichiers et leurs colonnes. Je vous montre le contrôle sur des exemples fictifs.</p></details>
+<details><summary>Que comprend la correction ?{{i-plus}}</summary><p>Si j’ai mal interprété une règle convenue, par exemple la date de départ d’un prorata, je corrige le classeur une fois après notre échange. Ajouter un troisième fichier demanderait de revoir le périmètre.</p></details>
+<details><summary>Que se passe-t-il si aucun écart n’est trouvé ?{{i-plus}}</summary><p>Vous recevez quand même le classeur, avec le détail des lignes contrôlées et les éventuels rejets. Le tarif reste le même. Un écart peut être justifié, je ne peux donc pas vous promettre d’économie.</p></details>
+<details><summary>Peut-on refaire le contrôle le mois prochain ?{{i-plus}}</summary><p>Oui, sur demande. On vérifie que les deux formats et les règles sont toujours adaptés, puis on convient de la prochaine mission. Aucun renouvellement automatique.</p></details>
+</div></div></section>
+
+<section class="section contact" id="contact"><div class="wrap contact-grid">
+<div><h2>Quel fichier vous prend le plus de temps <em>à vérifier&nbsp;?</em></h2>
+<p>En 15 minutes, on peut déjà regarder comment vos deux fichiers sont organisés. Les noms des colonnes suffisent.</p>
+<p class="secure">{{i-lock}}Gardez vos factures et vos données confidentielles chez vous.</p>{{booking}}</div>
+<form id="request" data-firstname="{{prenom}}" autocomplete="off">
+<label for="tools">Vos deux outils ou fichiers <span>Facultatif</span></label>
+<input id="tools" maxlength="160" placeholder="Ex. CSV fournisseur et préfacturation Excel">
+<label for="difficulty">La difficulté rencontrée <span>Facultatif</span></label>
+<textarea id="difficulty" rows="3" maxlength="500" placeholder="Ex. Je vérifie les licences une par une en fin de mois."></textarea>
+<button type="button" class="btn" id="prepare">{{i-pen}}Préparer ma demande</button>
+<small>Vous pourrez relire et copier votre message. Aucun envoi automatique.</small>
+<noscript><p>Message à copier manuellement</p><p>Bonjour, je souhaiterais une démonstration de 15 minutes du contrôle de facturation sur des données fictives. Quelles sont vos disponibilités ?</p></noscript>
+</form>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#haut"><img src="./signe.svg" width="28" height="28" alt="">{{nom}}</a><button data-modal="legal">Mentions légales</button><button data-modal="policy">Confidentialité</button><a href="#haut">Haut de page</a></div></footer>
+<dialog id="message" aria-labelledby="draft-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button>
+<h2 id="draft-title">Votre demande de démo</h2><p>Relisez le texte, puis copiez-le dans votre messagerie pour me l’envoyer.</p>
+<label for="draft">Message</label><textarea rows="9" id="draft"></textarea>
+<div class="actions"><button id="copy" class="btn">{{i-copy}}Copier le message</button>{{email}}</div>
+<p role="status" id="copied"></p></dialog>
+<dialog id="legal" aria-labelledby="legal-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button><h2 id="legal-title">Mentions légales</h2>{{legal}}</dialog>
+<dialog id="policy" aria-labelledby="policy-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button><h2 id="policy-title">Confidentialité</h2><p>La démo utilise uniquement des données fictives. Vos essais restent en mémoire dans cet onglet. Le message est préparé sur votre appareil, sans envoi par le site. Aucun traceur tiers ni cookie publicitaire.</p>{{policy}}</dialog>
+<noscript><style>#workspace{padding:24px;min-height:0}#workspace p+p{margin-top:12px}.switch,#prepare,#menu,#reset,#see-sheets,footer button{display:none}</style></noscript><div id="live" class="sr" role="status"></div>
+</body></html>

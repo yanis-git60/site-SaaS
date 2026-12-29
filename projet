@@ -1,0 +1,23 @@
+#!/bin/zsh
+set -eu
+cd "${0:A:h}"
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+mkdir -p prive
+if [[ ! -x .venv/bin/python ]]; then
+  if command -v uv >/dev/null; then
+    uv venv --python 3.12 .venv
+    uv pip install --python .venv/bin/python -r requirements.txt
+  else
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+  fi
+fi
+python_local=.venv/bin/python
+case "${1:-demo}" in
+  build) "$python_local" scripts/build.py ;;
+  exemples) "$python_local" scripts/generate.py ;;
+  test) "$python_local" -m unittest discover -s tests -v ;;
+  demo) "$python_local" scripts/build.py && exec "$python_local" scripts/serve.py ;;
+  servir) exec "$python_local" scripts/serve.py ;;
+  *) echo "Choisissez demo, build, exemples, test ou servir."; exit 2 ;;
+esac
