@@ -4,9 +4,12 @@
   "email": "yanis.remmache04@gmail.com",
   "rendezVous": "",
   "mentions": {
-    "Éditeur et directeur de la publication": "Yanis Remmache – Entrepreneur individuel (EI)",
-    "SIREN": "104 508 015",
-    "Hébergeur": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis."
+    "Éditeur / Directeur de publication": "Yanis Remmache — Entrepreneur individuel (EI)",
+    "SIREN": "104508015",
+    "SIRET": "10450801500013",
+    "Activité (APE)": "6201Z — Programmation informatique",
+    "Fiche publique": "https://www.societe.com/societe/104508015-104508015.html",
+    "Hébergement": "Netlify, Inc. — Hébergeur web (netlify.com), 101 2nd Street, Suite 575, San Francisco, CA 94105, États-Unis."
   },
-  "confidentialite": ""
+  "confidentialite": "Aucun fichier client ni document comptable n’est transmis via le formulaire du site."
 }

@@ -235,6 +235,32 @@ class Controle(unittest.TestCase):
             with self.assertRaises(ValueError):
                 html(self.r, dict(config, **{key: bad}))
 
+    def test_legal_and_contact(self):
+        from build import html
+
+        config = json.loads((ROOT / "config.json").read_text())
+        page = html(self.r, config)
+        for expected in (
+            "Yanis Remmache — Entrepreneur individuel (EI)",
+            "104508015",
+            "10450801500013",
+            "6201Z — Programmation informatique",
+            "https://www.societe.com/societe/104508015-104508015.html",
+            "Netlify",
+            "mailto:yanis.remmache04@gmail.com?subject=",
+            "Aucun fichier client",
+        ):
+            self.assertIn(expected, page)
+        for forbidden in (
+            "À compléter",
+            "Siège professionnel",
+        ):
+            self.assertNotIn(forbidden, page)
+        self.assertNotRegex(
+            json.dumps(config["mentions"], ensure_ascii=False),
+            r"\b\d{5}\s+[A-ZÉÈÊ]",
+        )
+
     def test_no_exception(self):
         self.r["cases"] = self.r["cases"][:60]
         self.r["rejects"] = []

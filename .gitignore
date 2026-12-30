@@ -10,3 +10,6 @@ dist/
 ~$*
 *.tmp
 .ruff_cache/
+*.pem
+*.key
+/Prompt_Codex_Site_Automatisation_Excel.md

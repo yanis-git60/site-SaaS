@@ -262,6 +262,11 @@ async function scenario(browser, engine, width, height) {
   assert.ok(await p.isVisible('#message'))
   const draft = await p.inputValue('#draft')
   assert.match(draft, /CSV & Excel/)
+  const mailHref = new URL(await p.getAttribute('#mail', 'href'))
+  assert.equal(mailHref.protocol, 'mailto:')
+  assert.equal(mailHref.pathname, 'yanis.remmache04@gmail.com')
+  assert.ok(mailHref.searchParams.get('subject'))
+  assert.equal(mailHref.searchParams.get('body'), draft)
   await check('message')
   await scan('message')
   if (chromiumRun && [390, 1440].includes(width)) await shot(p, width, 'contact')
@@ -285,6 +290,37 @@ async function scenario(browser, engine, width, height) {
   for (const id of ['legal', 'policy']) {
     await click('[data-modal=' + id + ']')
     assert.ok(await p.isVisible('#' + id))
+    if (id === 'legal') {
+      const legalText = await txt('#legal')
+      assert.match(legalText, /104508015/)
+      assert.match(legalText, /10450801500013/)
+      assert.match(legalText, /6201Z/)
+      assert.match(legalText, /Netlify/)
+      assert.doesNotMatch(legalText, /À compléter|Siège professionnel/i)
+      assert.deepEqual(
+        await p.locator('#legal p > b').allTextContents(),
+        [
+          'Éditeur / Directeur de publication',
+          'SIREN',
+          'SIRET',
+          'Activité (APE)',
+          'Fiche publique',
+          'Hébergement',
+          'Contact',
+        ],
+      )
+      assert.equal(
+        await p.getAttribute('#legal a[href^="https://"]', 'href'),
+        'https://www.societe.com/societe/104508015-104508015.html',
+      )
+    }
+    if (id === 'policy') {
+      const policyText = await txt('#policy')
+      assert.match(policyText, /données fictives/i)
+      assert.match(policyText, /Aucun traceur/i)
+      assert.match(policyText, /Aucun fichier client/i)
+    }
+    await check(id)
     await p.keyboard.press('Escape')
   }
   await click('footer a:last-child')

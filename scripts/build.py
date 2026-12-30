@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from html import escape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from generate import generate, ROOT, PUBLIC, OUT
 from checks import money
 
@@ -111,6 +111,13 @@ def preview(data, d, slug):
         </details></div>'''
 
 
+def legal_value(v):
+    if v.startswith("https://") and urlparse(v).hostname:
+        u = escape(v)
+        return f'<a class="text-link" href="{u}" target="_blank" rel="noopener noreferrer">{u}</a>'
+    return escape(v)
+
+
 def html(data, cfg):
     mail = cfg["email"].strip()
     url = cfg["rendezVous"].strip()
@@ -120,20 +127,33 @@ def html(data, cfg):
         raise ValueError("URL HTTPS requise")
     if type(cfg["prixHT"]) is not int or cfg["prixHT"] <= 0:
         raise ValueError("Tarif invalide")
+    prenom = cfg["nom"].split()[0]
+    default_subject = "Démo de 15 minutes · Contrôle de facturation"
+    default_body = (
+        f"Bonjour {prenom},\n\n"
+        "Je souhaite voir une démonstration de 15 minutes du contrôle de facturation sur des données fictives.\n\n"
+        "Quelles sont vos disponibilités ?\n\n"
+        "Merci et à bientôt."
+    )
+    mailto_href = (
+        f"mailto:{mail}?subject={quote(default_subject, safe='')}&body={quote(default_body, safe='')}"
+        if mail
+        else ""
+    )
     parts = dict(
         nom=escape(cfg["nom"]),
-        prenom=escape(cfg["nom"].split()[0]),
+        prenom=escape(prenom),
         prix=str(cfg["prixHT"]),
         icons=(SRC / "icons.svg").read_text(),
         contact=f'<a class="contact-email" href="mailto:{escape(mail)}">{escape(mail)}</a>' if mail else "",
         booking=f'<a class="text-link" href="{escape(url)}" rel="noreferrer">Choisir un créneau</a>'
         if url
         else "",
-        email=f'<a class="btn" id="mail" data-address="{escape(mail)}">Ouvrir ma messagerie</a>'
+        email=f'<a class="btn" id="mail" href="{escape(mailto_href)}" data-address="{escape(mail)}">Ouvrir ma messagerie</a>'
         if mail
         else "",
         legal="".join(
-            f"<p><b>{escape(k)}</b><br>{escape(v)}</p>"
+            f"<p><b>{escape(k)}</b><br>{legal_value(v)}</p>"
             for k, v in cfg["mentions"].items() if v
         ),
         policy=f"<p>{escape(cfg['confidentialite'])}</p>"

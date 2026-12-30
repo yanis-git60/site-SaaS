@@ -277,9 +277,23 @@ footer button:hover,
   text-decoration-thickness: 1px;
   text-decoration-color: #11574677;
 }
-.text-link:hover {
+.text-link:hover,
+.contact-email:hover {
   color: var(--deep);
   text-decoration-color: var(--deep);
+}
+.contact-email {
+  display: inline-block;
+  font-size: 0.94rem;
+  font-weight: 515;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #11574677;
+}
+.contact .contact-email {
+  margin-top: 12px;
 }
 summary {
   list-style: none;
@@ -1239,6 +1253,14 @@ dialog p {
 }
 dialog .actions {
   margin-top: 18px;
+}
+dialog a {
+  overflow-wrap: anywhere;
+}
+#copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 #copied {
   margin-bottom: 0;
