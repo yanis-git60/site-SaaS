@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contrôle de facturation Excel et CSV pour l’infogérance · {{nom}}</title>
+<title>Contrôle de facturation Excel et CSV pour les PME · {{nom}}</title>
 <meta name="description" content="Avant la clôture, comparez vos achats de licences à la préfacturation. Explorez un exemple chiffré et téléchargez le rapport Excel. Première mission à {{prix}} € HT.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#faf9f4">
@@ -102,7 +102,7 @@
 </div></section>
 <section class="about"><div class="wrap">
 <div class="signature"><h2>{{nom}}</h2><p>Étudiant ingénieur à l’UTC · Essonne</p></div>
-<p>J’habite en Essonne et j’étudie à l’Université de technologie de Compiègne. J’utilise mon expérience en automatisation de données pour aider les petites équipes d’infogérance à pointer leurs factures. De notre premier échange à la remise du classeur, vous travaillez directement avec moi.</p>
+<p>Je travaille directement avec la personne qui prépare la facturation. Ensemble, on choisit deux exports et on précise les règles à vérifier. Mon intervention se limite à l’analyse de ces fichiers. Vous gardez la main sur vos logiciels et sur chaque décision de facturation.</p>
 </div></section>
 <section id="questions" class="section"><div class="wrap faq">
 <div><h2>Vos questions<br> <em>avant de commencer.</em></h2></div>
@@ -118,25 +118,25 @@
 <section class="section contact" id="contact"><div class="wrap contact-grid">
 <div><h2>Quel fichier vous prend le plus de temps <em>à vérifier&nbsp;?</em></h2>
 <p>En 15 minutes, on peut déjà regarder comment vos deux fichiers sont organisés. Les noms des colonnes suffisent.</p>
-<p class="secure">{{i-lock}}Gardez vos factures et vos données confidentielles chez vous.</p>{{booking}}</div>
+<p class="secure">{{i-lock}}Gardez vos factures et vos données confidentielles chez vous.</p>{{contact}} {{booking}}</div>
 <form id="request" data-firstname="{{prenom}}" autocomplete="off">
 <label for="tools">Vos deux outils ou fichiers <span>Facultatif</span></label>
 <input id="tools" maxlength="160" placeholder="Ex. CSV fournisseur et préfacturation Excel">
 <label for="difficulty">La difficulté rencontrée <span>Facultatif</span></label>
 <textarea id="difficulty" rows="3" maxlength="500" placeholder="Ex. Je vérifie les licences une par une en fin de mois."></textarea>
 <button type="button" class="btn" id="prepare">{{i-pen}}Préparer ma demande</button>
-<small>Vous pourrez relire et copier votre message. Aucun envoi automatique.</small>
-<noscript><p>Message à copier manuellement</p><p>Bonjour, je souhaiterais une démonstration de 15 minutes du contrôle de facturation sur des données fictives. Quelles sont vos disponibilités ?</p></noscript>
+<small>Relisez votre demande, puis envoyez-la avec votre messagerie.</small>
+<noscript><p>Écrivez-moi par e-mail</p><p>Bonjour, je souhaiterais une démonstration de 15 minutes du contrôle de facturation sur des données fictives. Quelles sont vos disponibilités ?</p></noscript>
 </form>
 </div></section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#haut"><img src="./signe.svg" width="28" height="28" alt="">{{nom}}</a><button data-modal="legal">Mentions légales</button><button data-modal="policy">Confidentialité</button><a href="#haut">Haut de page</a></div></footer>
 <dialog id="message" aria-labelledby="draft-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button>
-<h2 id="draft-title">Votre demande de démo</h2><p>Relisez le texte, puis copiez-le dans votre messagerie pour me l’envoyer.</p>
+<h2 id="draft-title">Votre demande de démo</h2><p>Vous pouvez modifier le texte avant d’ouvrir votre messagerie.</p>
 <label for="draft">Message</label><textarea rows="9" id="draft"></textarea>
-<div class="actions"><button id="copy" class="btn">{{i-copy}}Copier le message</button>{{email}}</div>
+<div class="actions">{{email}}<button id="copy" class="text-link">{{i-copy}}Copier le message</button></div>
 <p role="status" id="copied"></p></dialog>
-<dialog id="legal" aria-labelledby="legal-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button><h2 id="legal-title">Mentions légales</h2>{{legal}}</dialog>
+<dialog id="legal" aria-labelledby="legal-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button><h2 id="legal-title">Mentions légales</h2>{{legal}}<p><b>Contact</b><br>{{contact}}</p></dialog>
 <dialog id="policy" aria-labelledby="policy-title"><button class="dismiss" aria-label="Fermer">{{i-close}}</button><h2 id="policy-title">Confidentialité</h2><p>La démo utilise uniquement des données fictives. Vos essais restent en mémoire dans cet onglet. Le message est préparé sur votre appareil, sans envoi par le site. Aucun traceur tiers ni cookie publicitaire.</p>{{policy}}</dialog>
-<noscript><style>#workspace{padding:24px;min-height:0}#workspace p+p{margin-top:12px}.switch,#prepare,#menu,#reset,#see-sheets,footer button{display:none}</style></noscript><div id="live" class="sr" role="status"></div>
+<noscript><section class="wrap"><h2>Mentions légales</h2>{{legal}}<p>{{contact}}</p></section><style>#workspace{padding:24px;min-height:0}#workspace p+p{margin-top:12px}.switch,#prepare,#menu,#reset,#see-sheets,footer button{display:none}</style></noscript><div id="live" class="sr" role="status"></div>
 </body></html>

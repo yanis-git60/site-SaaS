@@ -154,6 +154,16 @@ async function scenario(browser, engine, width, height) {
     const cas = fixture.cases.find((d) => d.kind === kind)
     assert.ok((await txt(selected)).includes(cas.ref))
     assert.ok((await txt('#detail')).includes(cas.ref))
+    if (kind === 'prorata') {
+      for (const sheet of await p.locator(selected + ' .sheet').all()) {
+        assert.deepEqual(await sheet.locator('tbody code').allTextContents(), ['AB-00480', 'AB-00481', 'AB-00482'])
+        assert.equal(await sheet.locator('.marked td:first-child').innerText(), '63')
+      }
+    }
+    if (kind === 'duplicate') {
+      assert.match(await txt(selected + ' .breakdown'), /AB-00483 manque/)
+      assert.deepEqual(await p.locator(selected + ' .sheet:last-child .marked code').allTextContents(), ['AB-00484', 'AB-00484'])
+    }
     await check(kind)
   }
   await click(selected + ' summary')
@@ -322,6 +332,8 @@ print(html(json.loads((ROOT/"exemples/demo.json").read_text()),cfg))
       await configured.click('#prepare')
       const href = new URL(await configured.getAttribute('#mail', 'href'))
       assert.equal(href.protocol, 'mailto:')
+      assert.equal(href.pathname, 'demo@example.invalid')
+      assert.equal(await configured.getAttribute('#contact .contact-email', 'href'), 'mailto:demo@example.invalid')
       assert.equal(href.searchParams.get('body'), await configured.inputValue('#draft'))
       assert.equal(
         await configured.getAttribute('.contact a.text-link', 'href'),

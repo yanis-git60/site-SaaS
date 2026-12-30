@@ -1,8 +1,12 @@
 {
-  "nom":"Yanis Remmache",
-  "prixHT":149,
-  "email":"",
-  "rendezVous":"",
-  "mentions":{"Éditeur":"","Forme et immatriculation":"","Siège professionnel":"","Directeur de publication":"","Hébergeur":""},
-  "confidentialite":""
+  "nom": "Yanis Remmache",
+  "prixHT": 149,
+  "email": "yanis.remmache04@gmail.com",
+  "rendezVous": "",
+  "mentions": {
+    "Éditeur et directeur de la publication": "Yanis Remmache – Entrepreneur individuel (EI)",
+    "SIREN": "104 508 015",
+    "Hébergeur": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis."
+  },
+  "confidentialite": ""
 }

@@ -57,6 +57,14 @@ def preview(data, d, slug):
         else ("Excédent potentiel" if pro else "Exposition théorique")
         + f" <b>{money(abs(d['delta']))} HT</b>"
     )
+    explanation = d["rule"] if pro else d["reason"]
+    if dup:
+        missing = next(c for c in data["cases"] if c["kind"] == "missing" and not c["sales"])
+        explanation += (
+            f" La référence {missing['ref']} manque dans la préfacturation. "
+            f"C’est pourquoi {d['ref']} apparaît dès la ligne {d['sales'][0]['line']} "
+            f"dans ce fichier, puis à la ligne {d['sales'][1]['line']}."
+        )
     sheets = ""
     for side, name, ext in [
         ("supplier", "Fournisseur", "CSV"),
@@ -68,7 +76,9 @@ def preview(data, d, slug):
             key=lambda r: r["line"],
         )
         target = d[side]
-        idx = min(target[0]["line"] - 3, len(raw) - 3)
+        # End the prorata excerpt before the missing reference shifts the two files.
+        offset = 4 if pro else 3
+        idx = max(0, min(target[0]["line"] - offset, len(raw) - 3))
         rows = ""
         for r in raw[idx : idx + 3]:
             act = r["line"] in [t["line"] for t in target]
@@ -97,7 +107,7 @@ def preview(data, d, slug):
         <details class="verdict">
         <summary><span class="hint">{hint}</span>
         <span class="explain">{"Voir le calcul" if sim else "Comprendre l’écart"}{{{{i-down}}}}</span></summary>
-        <div class="breakdown"><b>{d["formula"]}</b><p>{d["rule"] if pro else d["reason"]}</p><a class="text-link" href="#demo" data-show="{d["number"]}">Ouvrir ce dossier</a></div>
+        <div class="breakdown"><b>{d["formula"]}</b><p>{explanation}</p><a class="text-link" href="#demo" data-show="{d["number"]}">Ouvrir ce dossier</a></div>
         </details></div>'''
 
 
@@ -115,15 +125,16 @@ def html(data, cfg):
         prenom=escape(cfg["nom"].split()[0]),
         prix=str(cfg["prixHT"]),
         icons=(SRC / "icons.svg").read_text(),
+        contact=f'<a class="contact-email" href="mailto:{escape(mail)}">{escape(mail)}</a>' if mail else "",
         booking=f'<a class="text-link" href="{escape(url)}" rel="noreferrer">Choisir un créneau</a>'
         if url
         else "",
-        email=f'<a class="text-link" id="mail" data-address="{escape(mail)}">Ouvrir ma messagerie</a>'
+        email=f'<a class="btn" id="mail" data-address="{escape(mail)}">Ouvrir ma messagerie</a>'
         if mail
         else "",
         legal="".join(
-            f"<p><b>{escape(k)}</b><br>{escape(v) or 'À compléter avant diffusion publique'}</p>"
-            for k, v in cfg["mentions"].items()
+            f"<p><b>{escape(k)}</b><br>{escape(v)}</p>"
+            for k, v in cfg["mentions"].items() if v
         ),
         policy=f"<p>{escape(cfg['confidentialite'])}</p>"
         if cfg["confidentialite"]
