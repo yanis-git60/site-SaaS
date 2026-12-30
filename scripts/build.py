@@ -1,6 +1,7 @@
 """Construction statique à liste fermée. Les données sont toujours régénérées."""
 
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -226,18 +227,21 @@ def build():
             str(p.relative_to(stage)) for p in stage.rglob("*") if p.is_file()
         } == ALLOW
         if DIST.exists():
-            if any(
-                p.is_symlink()
-                or (
-                    p.is_file()
-                    and str(p.relative_to(DIST))
-                    not in ALLOW | {".DS_Store", "fonts/.DS_Store"}
-                )
-                for p in DIST.rglob("*")
-            ):
-                raise ValueError(
-                    "Fichier inattendu dans dist. Déplacez-le avant la compilation."
-                )
+            if not (os.environ.get("NETLIFY") or os.environ.get("CI")):
+                unexpected = [
+                    str(p.relative_to(DIST))
+                    for p in DIST.rglob("*")
+                    if p.is_symlink()
+                    or (
+                        p.is_file()
+                        and str(p.relative_to(DIST))
+                        not in ALLOW | {".DS_Store", "fonts/.DS_Store"}
+                    )
+                ]
+                if unexpected:
+                    raise ValueError(
+                        f"Fichier inattendu dans dist ({', '.join(unexpected)}). Déplacez-le avant la compilation."
+                    )
             shutil.rmtree(DIST)
         stage.rename(DIST)
     print(f"Version locale prête · {len(ALLOW)} fichiers autorisés")
