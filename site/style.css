@@ -1844,16 +1844,39 @@ body:has(dialog[open]) {
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.portrait {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  flex: none;
+  border: 1px solid var(--line);
+  background: #dce1dc;
+  box-shadow: 0 6px 18px #142e3214;
+}
+.signature > div {
+  min-width: 0;
+}
 .signature h2 {
-  font: 500 2.85rem/1.2 var(--hand);
+  font: 500 2.55rem/1.15 var(--hand);
   letter-spacing: -0.023em;
   color: var(--green);
-  transform: rotate(-3deg);
+  transform: rotate(-2.5deg);
   transform-origin: left;
 }
 .signature p {
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   margin-top: 6px;
+}
+.profile-link {
+  margin-top: 8px;
+  font-size: 0.88rem;
 }
 .about .wrap > p {
   font: 420 1.42rem/1.5 var(--title);
@@ -2072,8 +2095,15 @@ body:has(dialog[open]) {
   .specimen span {
     font-size: 0.79rem;
   }
+  .signature {
+    gap: 16px;
+  }
+  .portrait {
+    width: 80px;
+    height: 80px;
+  }
   .signature h2 {
-    font-size: 2.4rem;
+    font-size: 2.15rem;
   }
   .about .wrap > p {
     font-size: 1.27rem;

@@ -16,6 +16,7 @@ ASSETS = [
     "signe.svg",
     "style.css",
     "partage.png",
+    "portrait.jpg",
     "fonts/inter.woff2",
     "fonts/newsreader.woff2",
     "fonts/italique.woff2",
@@ -121,10 +122,13 @@ def legal_value(v):
 def html(data, cfg):
     mail = cfg["email"].strip()
     url = cfg["rendezVous"].strip()
+    linkedin = cfg.get("linkedin", "").strip()
     if mail and not re.fullmatch(r"[\w.+-]+@[\w.-]+\.\w+", mail):
         raise ValueError("Adresse professionnelle incorrecte")
     if url and (urlparse(url).scheme != "https" or not urlparse(url).hostname):
         raise ValueError("URL HTTPS requise")
+    if linkedin and (urlparse(linkedin).scheme != "https" or not urlparse(linkedin).hostname):
+        raise ValueError("URL LinkedIn HTTPS requise")
     if type(cfg["prixHT"]) is not int or cfg["prixHT"] <= 0:
         raise ValueError("Tarif invalide")
     prenom = cfg["nom"].split()[0]
@@ -148,6 +152,9 @@ def html(data, cfg):
         contact=f'<a class="contact-email" href="mailto:{escape(mail)}">{escape(mail)}</a>' if mail else "",
         booking=f'<a class="text-link" href="{escape(url)}" rel="noreferrer">Choisir un créneau</a>'
         if url
+        else "",
+        linkedin=f'<a class="text-link profile-link" href="{escape(linkedin)}" target="_blank" rel="noopener noreferrer">Profil LinkedIn</a>'
+        if linkedin
         else "",
         email=f'<a class="btn" id="mail" href="{escape(mailto_href)}" data-address="{escape(mail)}">Ouvrir ma messagerie</a>'
         if mail

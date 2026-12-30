@@ -246,6 +246,8 @@ class Controle(unittest.TestCase):
             "10450801500013",
             "6201Z — Programmation informatique",
             "https://www.societe.com/societe/104508015-104508015.html",
+            "https://www.linkedin.com/in/yanis-remmache",
+            "./portrait.jpg",
             "Netlify",
             "mailto:yanis.remmache04@gmail.com?subject=",
             "Aucun fichier client",

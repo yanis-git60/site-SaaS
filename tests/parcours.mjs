@@ -45,7 +45,7 @@ async function layout(page, label) {
         bad.push(a.outerHTML.slice(0, 55))
     }
     for (const group of document.querySelectorAll(
-      '.bar,.intro,.pitch .actions,.sheets,.sheet-name,.switch,.case-head,.step,.metrics,.downloads,.decisions,.file-tabs,.contact-grid,.faq,.work-tabs>div,.offer-grid,.source-links',
+      '.bar,.intro,.pitch .actions,.sheets,.sheet-name,.switch,.case-head,.step,.metrics,.downloads,.decisions,.file-tabs,.contact-grid,.faq,.work-tabs>div,.offer-grid,.source-links,.signature',
     )) {
       const children = [...group.children].filter((e) => e.getBoundingClientRect().width > 0)
       for (let i = 1; i < children.length; i++) check(children[i - 1], children[i])
@@ -249,6 +249,13 @@ async function scenario(browser, engine, width, height) {
     assert.deepEqual(await fs.readFile(await download.path()), await fs.readFile('exemples/' + file))
     stats.downloads++
   }
+  assert.equal(await p.locator('.about .profile-link').getAttribute('href'), 'https://www.linkedin.com/in/yanis-remmache')
+  await p.locator('.about .portrait').scrollIntoViewIfNeeded()
+  await p.waitForFunction(() => {
+    const img = document.querySelector('.about .portrait')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  await check('à propos')
   for (const el of await p.locator('.faq summary').all()) await el.click()
   assert.equal(await p.locator('.faq details[open]').count(), 6)
   await check('faq ouverte')
