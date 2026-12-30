@@ -131,8 +131,14 @@ def html(data, cfg):
         raise ValueError("URL LinkedIn HTTPS requise")
     if type(cfg["prixHT"]) is not int or cfg["prixHT"] <= 0:
         raise ValueError("Tarif invalide")
+    marque = cfg.get("marque", cfg["nom"]).strip() or cfg["nom"]
+    brand_html = (
+        '<span class="brand-word">Flux<em>Exact</em></span>'
+        if marque == "FluxExact"
+        else f'<span class="brand-word">{escape(marque)}</span>'
+    )
     prenom = cfg["nom"].split()[0]
-    default_subject = "Démo de 15 minutes · Contrôle de facturation"
+    default_subject = f"Démo de 15 minutes · {marque}"
     default_body = (
         f"Bonjour {prenom},\n\n"
         "Je souhaite voir une démonstration de 15 minutes du contrôle de facturation sur des données fictives.\n\n"
@@ -145,6 +151,8 @@ def html(data, cfg):
         else ""
     )
     parts = dict(
+        marque=escape(marque),
+        brand=brand_html,
         nom=escape(cfg["nom"]),
         prenom=escape(prenom),
         prix=str(cfg["prixHT"]),

@@ -241,6 +241,7 @@ class Controle(unittest.TestCase):
         config = json.loads((ROOT / "config.json").read_text())
         page = html(self.r, config)
         for expected in (
+            "Flux<em>Exact</em>",
             "Yanis Remmache — Entrepreneur individuel (EI)",
             "104508015",
             "10450801500013",

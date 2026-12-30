@@ -209,14 +209,30 @@ footer .wrap {
   gap: 44px;
 }
 .brand {
-  font: 560 1.52rem/1 var(--title);
+  font: 600 1.56rem/1 var(--title);
   gap: 11px;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  padding-top: 5px;
+  color: var(--ink);
 }
 .brand img {
-  margin-top: -6px;
+  flex: none;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px #122f3822;
+}
+.brand-word {
+  display: inline-flex;
+  align-items: baseline;
+  letter-spacing: -0.038em;
+}
+.brand-word em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--green);
+  margin-left: 0.015em;
+}
+.brand:hover .brand-word em {
+  color: var(--deep);
 }
 nav {
   margin-left: auto;
@@ -1228,8 +1244,11 @@ footer .wrap {
 }
 footer .brand {
   margin-right: auto;
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   color: var(--ink);
+}
+footer .brand img {
+  border-radius: 7px;
 }
 dialog {
   padding: 36px;
