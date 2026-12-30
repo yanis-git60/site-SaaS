@@ -1,0 +1,17 @@
+{
+  "results": [
+    "chromium 360",
+    "chromium 390",
+    "chromium 768",
+    "chromium 1024",
+    "chromium 1440",
+    "chromium 1920",
+    "webkit 360",
+    "webkit 390",
+    "webkit 768",
+    "webkit 1024",
+    "webkit 1440",
+    "webkit 1920"
+  ],
+  "formulaire": "Réponses HTTP simulées, aucun message externe."
+}

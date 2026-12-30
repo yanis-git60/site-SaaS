@@ -1,0 +1,435 @@
+[hidden] {
+  display: none !important;
+}
+.intro h1 {
+  font-size: clamp(3.2rem, 4.9vw, 5.1rem);
+  max-width: 12ch;
+  line-height: 1.04;
+}
+.pitch .lead {
+  max-width: 40ch;
+}
+.paper .switch button {
+  min-width: 0;
+}
+.folio {
+  padding: 10px 0 0;
+}
+.folio small,
+.caption,
+.scenefoot span,
+.tooltitle p,
+.studio .tablewrap {
+  color: #4b625b;
+}
+.folio small {
+  display: block;
+  font:
+    600 0.72rem/1.5 Inter,
+    sans-serif;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  margin: 12px 0 5px;
+}
+.tablewrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid #d5dacd;
+  border-radius: 4px;
+  background: #fffefa;
+}
+.tablewrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font:
+    400 0.86rem/1.5 Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tablewrap th,
+.tablewrap td {
+  text-align: left;
+  padding: 9px 13px;
+  border-bottom: 1px solid #d9dece;
+  white-space: nowrap;
+}
+.tablewrap th {
+  background: #edf0e7;
+  color: #314c43;
+  font-weight: 600;
+}
+.tablewrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+.folio .tablewrap {
+  border-radius: 0;
+}
+.folio .tablewrap:last-child td {
+  background: #f8edbf;
+}
+.folio .tablewrap td:last-child,
+.folio .tablewrap th:last-child {
+  text-align: right;
+}
+.inknote {
+  font-family: Note, cursive;
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  color: #125744;
+  text-align: center;
+  margin: 15px 0;
+}
+.scenefoot,
+.tooltitle,
+.charthead,
+.paginate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.scenefoot {
+  border-top: 1px solid #ccd3c8;
+  padding-top: 13px;
+  font-size: 0.86rem;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(35px, 8vw, 130px);
+}
+.split h2,
+.studio h2,
+.offers h2 {
+  max-width: 16ch;
+  margin: 12px 0 22px;
+}
+.split .faq {
+  display: block;
+}
+.split .faq details {
+  border-top: 1px solid #ccd3c8;
+  padding: 0;
+}
+.split .faq summary,
+.estimator summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  font-weight: 550;
+  cursor: pointer;
+}
+.split .faq p {
+  margin: 0 0 18px;
+}
+.split .faq > p {
+  margin-top: 24px;
+}
+.situations,
+.offers {
+  background: #f2f1e8;
+}
+.studio {
+  border-block: 1px solid #cbd4c8;
+  background: #f3f5ef;
+}
+.labtabs,
+.controls,
+.decision,
+.labend {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.labtabs {
+  margin: 28px 0 0;
+}
+.labtabs button,
+.paginate button,
+.decision button {
+  padding: 8px 14px;
+  border: 1px solid #b2bdae;
+  border-radius: 4px;
+  color: #294a3d;
+  background: #fffefa;
+}
+.labtabs button[aria-pressed='true'],
+.decision button[aria-pressed='true'] {
+  background: #105843;
+  color: white;
+  border-color: #105843;
+}
+[data-panel] {
+  padding: clamp(16px, 3vw, 40px);
+  background: #fffefa;
+  border: 1px solid #cbd2c2;
+  border-radius: 0 6px 6px;
+  min-width: 0;
+}
+.studio h3 {
+  margin: 0 0 5px;
+}
+.studio h4 {
+  font-size: 1.08rem;
+  margin: 20px 0 10px;
+}
+.tooltitle h3 {
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-family: Newsreader, Georgia, serif;
+  font-weight: 500;
+}
+.controls {
+  margin: 20px 0;
+  gap: 12px;
+}
+.controls label,
+#request label,
+.charthead label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+  margin: 0;
+}
+.controls label {
+  min-width: 120px;
+}
+.controls select,
+.controls input {
+  font-size: 0.92rem;
+}
+.caption,
+.resultline,
+#chart-value,
+.labend,
+.paginate {
+  font-size: 0.9rem;
+}
+.resultline,
+.paginate,
+.labend {
+  margin: 16px 0;
+}
+.paginate {
+  justify-content: flex-end;
+}
+.labend {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kpis,
+.rategrid,
+.fieldpair {
+  display: grid;
+  gap: 18px;
+}
+.kpis {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 18px 0;
+}
+.kpis > div,
+.rategrid article {
+  border-top: 2px solid #728575;
+  padding-top: 13px;
+}
+.kpis span,
+.kpis small,
+.kpis strong {
+  display: block;
+}
+.kpis strong,
+.rategrid strong {
+  font:
+    500 clamp(1.6rem, 3vw, 2.7rem) / 1.2 Newsreader,
+    Georgia,
+    serif;
+  margin: 5px 0;
+}
+.kpis span,
+.kpis small {
+  font-size: 0.8rem;
+  color: #4b625b;
+}
+.barchart {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  background: repeating-linear-gradient(to top, #faf9f2, #faf9f2 24%, #dce2d5 25%);
+  margin-top: 12px;
+}
+.barchart rect {
+  fill: #246951;
+}
+.barchart g:hover rect,
+.barchart g:focus rect {
+  fill: #95712e;
+}
+.barchart text {
+  fill: #284a3c;
+  font:
+    8px Inter,
+    sans-serif;
+}
+.estimator {
+  background: #eff1e6;
+  border-block: 1px solid #ccd4c5;
+  padding: 12px clamp(18px, 4vw, 50px);
+}
+.estimator details[open] {
+  padding-bottom: 18px;
+}
+.estimator summary {
+  font-family: Newsreader, Georgia, serif;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+.estimator input {
+  width: 120px;
+}
+.estimator small {
+  display: block;
+  margin-bottom: 14px;
+}
+.journey {
+  padding-left: 24px;
+  line-height: 1.5;
+}
+.journey li {
+  padding: 9px 0 9px 10px;
+  border-bottom: 1px solid #dadccf;
+}
+.journey li::marker {
+  font-weight: bold;
+  color: #17624b;
+}
+.rategrid {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 30px 0;
+}
+.rategrid strong {
+  display: block;
+}
+.rategrid h3 {
+  font-size: 1.1rem;
+}
+.fieldpair {
+  grid-template-columns: 1fr 1fr;
+}
+.contact form input,
+.contact form select,
+.contact form textarea {
+  margin: 0 0 13px;
+}
+.contact form small {
+  display: block;
+  margin: 4px 0 18px;
+}
+.contact small[role='status'] {
+  display: block;
+}
+.contact .text-link {
+  margin-left: 8px;
+}
+.contact .fieldpair > * {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .split,
+  .rategrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .intro h1 {
+    font-size: clamp(2.8rem, 10vw, 4rem);
+  }
+  .hero .paper {
+    margin-top: 15px;
+  }
+  .folio .tablewrap td,
+  .folio .tablewrap th {
+    padding: 6px 8px;
+  }
+  .labtabs button {
+    flex: 1;
+    font-size: 0.84rem;
+    padding: 8px 5px;
+  }
+  .controls label {
+    min-width: 0;
+    flex: 1 1 36%;
+  }
+  .controls select {
+    min-width: 0;
+  }
+  .kpis,
+  .fieldpair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fieldpair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .kpis {
+    gap: 10px;
+  }
+  .tooltitle {
+    align-items: flex-start;
+  }
+  .tablewrap {
+    overscroll-behavior-x: contain;
+  }
+  .studio .downloads {
+    min-width: 0;
+  }
+  .estimator {
+    width: calc(100% - 32px);
+  }
+  .studio .labend {
+    justify-content: flex-start;
+  }
+  .contact .text-link {
+    margin: 8px 0;
+  }
+}
+
+.barchart {
+  background: #faf9f2;
+}
+.barchart g[data-point] {
+  cursor: pointer;
+}
+.decision span {
+  display: block;
+  flex-basis: 100%;
+}
+@media (max-width: 760px) {
+  .barchart text {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #scene .folio {
+    animation: open-sheet 0.22s ease-out;
+  }
+  @keyframes open-sheet {
+    from {
+      opacity: 0.55;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.monthlist summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 550;
+  padding: 8px 0;
+}

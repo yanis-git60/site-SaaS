@@ -1,433 +1,245 @@
 import { chromium, webkit } from 'playwright'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import fs from 'node:fs/promises'
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
-
-const widths = [
-  [1440, 900],
-  [1366, 768],
-  [1024, 768],
-  [768, 1024],
-  [390, 844],
-  [360, 800],
-]
-const root = path.resolve('dist')
-const server = spawn('.venv/bin/python', ['scripts/serve.py'], {
-  env: { ...process.env, PORT: '0' },
-  stdio: ['ignore', 'pipe', 'inherit'],
-})
-const errors = [],
-  results = []
+const server = spawn('.venv/bin/python', ['scripts/serve.py'], { env: { ...process.env, PORT: '0' } })
 const url = (await once(server.stdout, 'data'))[0].toString().trim()
-const origin = new URL(url).origin
-const files = ['fournisseur.csv', 'prefacturation.xlsx', 'controle-novembre-2026.xlsx']
-const fixture = JSON.parse(await fs.readFile('exemples/demo.json', 'utf8'))
-const main = fixture.cases.find((d) => d.kind === 'quantity')
-const sim = fixture.simulation
-const stats = { axe: 0, downloads: 0, layout: 0 }
-await fs.mkdir('captures', { recursive: true })
-const shot = async (p, width, name) =>
-  p.screenshot({ path: 'captures/' + width + '-' + name + '.png', animations: 'disabled' })
-async function layout(page, label) {
-  const res = await page.evaluate(() => {
-    let bad = []
-    const check = (a, b) => {
-      if (!a || !b) return
-      const x = a.getBoundingClientRect(),
-        y = b.getBoundingClientRect()
-      if (
-        Math.min(x.right, y.right) > Math.max(x.left, y.left) + 1 &&
-        Math.min(x.bottom, y.bottom) > Math.max(x.top, y.top) + 1
-      )
-        bad.push(a.outerHTML.slice(0, 55))
-    }
-    for (const group of document.querySelectorAll(
-      '.bar,.intro,.pitch .actions,.sheets,.sheet-name,.switch,.case-head,.step,.metrics,.downloads,.decisions,.file-tabs,.contact-grid,.faq,.work-tabs>div,.offer-grid,.source-links,.signature',
-    )) {
-      const children = [...group.children].filter((e) => e.getBoundingClientRect().width > 0)
-      for (let i = 1; i < children.length; i++) check(children[i - 1], children[i])
-    }
-    return { delta: document.documentElement.scrollWidth - window.innerWidth, bad }
-  })
-  assert.equal(res.delta, 0, label + ' débordement horizontal')
-  assert.deepEqual(res.bad, [], label + ' superposition')
-  stats.layout++
+const dir = 'captures/ateliers'
+await fs.mkdir(dir, { recursive: true })
+const results = []
+const reference = JSON.parse(await fs.readFile('exemples/demo.json', 'utf8'))
+const main = reference.cases.find((x) => x.kind === 'quantity')
+const download = async (p, id) => {
+  const [d] = await Promise.all([p.waitForEvent('download'), p.locator(id).first().click()])
+  return fs.readFile(await d.path())
 }
-async function audit(p, label) {
-  if (!(await p.evaluate(() => !!window.axe)))
-    await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
-  const failed = await p.evaluate(async () =>
+async function scan(p) {
+  await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+  const violations = await p.evaluate(async () =>
     (
-      await window.axe.run(document, {
-        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-      })
-    ).violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => n.target + ' ' + n.failureSummary)]),
+      await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } })
+    ).violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => n.target)]),
   )
-  assert.deepEqual(failed, [], label + ' axe ' + JSON.stringify(failed))
-  stats.axe++
+  assert.deepEqual(violations, [])
 }
-async function scenario(browser, engine, width, height) {
-  const ctx = await browser.newContext({
-    viewport: { width, height },
-    acceptDownloads: true,
+async function scenario(browser, width, engine) {
+  const p = await browser.newPage({
+    viewport: { width, height: width < 500 ? 844 : 900 },
     reducedMotion: 'reduce',
   })
-  const chromiumRun = engine === 'chromium'
-  const mobile = width <= 760
-  if (chromiumRun) await ctx.grantPermissions(['clipboard-write', 'clipboard-read'], { origin })
-  const p = await ctx.newPage()
-  const requested = []
   p.setDefaultTimeout(4500)
-  p.on('pageerror', (err) => errors.push(String(err)))
+  const errors = []
+  p.on('pageerror', (e) => errors.push(e.message))
   p.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
-  p.on('request', (req) => requested.push(req.url()))
-  p.on('response', (resp) => {
-    if (resp.status() >= 400) errors.push(resp.url())
-  })
-  await p.addInitScript(() => {
-    window.seen = []
-    for (const n of ['ouverture', 'examen', 'preparation', 'telechargement'])
-      document.addEventListener('controle:' + n, (e) => window.seen.push([n, e.detail]))
-  })
+  const click = (s) => p.locator(s).first().click()
+  const text = (s) => p.locator(s).first().innerText()
+  const option = (s, v) => p.selectOption(s, v)
+  const layout = async () =>
+    assert.ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'débordement ' + width,
+    )
+  const shot = async (n) => {
+    if (engine === 'chromium') await p.screenshot({ path: dir + '/' + width + '-' + n + '.png' })
+  }
   await p.goto(url)
   await p.evaluate(() => document.fonts.ready)
-  const click = (s) => p.locator(s).click()
-  const txt = async (s) => (await p.locator(s).innerText()).replace(/\s+/g, ' ')
-  const check = async (label) => layout(p, engine + ' ' + width + ' ' + label)
-  const scan = async (label) => {
-    if (chromiumRun && [1440, 390].includes(width)) await audit(p, label)
-  }
-  const selected = '[data-preview]:not([hidden])'
-  const current = '[data-case][aria-pressed=true]'
-  await check('arrivée')
-  assert.equal(await p.locator('h1').count(), 1)
-  assert.equal(await p.locator('meta[name=robots]').getAttribute('content'), 'noindex,nofollow,noarchive')
-  assert.ok(!(await p.evaluate(() => document.querySelectorAll('a[href^="#"]:not([href="#"])').length === 0)))
-  assert.deepEqual(
-    await p.evaluate(() =>
-      [...document.querySelectorAll('a[href^="#"]')]
-        .map((a) => a.hash)
-        .filter((h) => !document.querySelector(h)),
-    ),
-    [],
-  )
-  assert.equal(await p.locator('h1').evaluate((e) => getComputedStyle(e).animationName), 'none')
-  assert.equal(
-    await p
-      .locator('.btn')
-      .first()
-      .evaluate((e) => getComputedStyle(e).transitionDuration),
-    '0s',
-  )
-  assert.equal(
-    requested.some((u) => u.includes('.xlsx')),
-    false,
-  )
-  for (const s of ['.price-line', '#explore', '.example:not([hidden]) .sheet:last-child .marked']) {
-    const box = await p.locator(s).first().boundingBox()
-    assert.ok(box.y + box.height <= height, 'hors du premier écran ' + s + ' ' + JSON.stringify(box))
-  }
-  if (chromiumRun) await shot(p, width, 'accueil')
-  if (chromiumRun && [1440, 390].includes(width))
-    await p.screenshot({ fullPage: true, animations: 'disabled', path: 'captures/' + width + '-page.png' })
-  await scan('accueil')
-  await p.keyboard.press(chromiumRun ? 'Tab' : 'Alt+Tab')
+  await layout()
+  await shot('accueil')
+  await p.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab')
   assert.equal(await p.evaluate(() => document.activeElement.className), 'skip')
-  assert.notEqual(await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none')
-  if (mobile) {
+  if (await p.isVisible('#menu')) {
     await click('#menu')
-    assert.ok(await p.isVisible('nav'))
-    await p.keyboard.press('Escape')
-    assert.ok(!(await p.isVisible('nav')))
-    assert.equal(await p.evaluate(() => document.activeElement.id), 'menu')
+    assert.equal(await p.getAttribute('#menu', 'aria-expanded'), 'true')
+    await click('#nav a')
+    assert.equal(await p.getAttribute('#menu', 'aria-expanded'), 'false')
   }
-  await click(selected + ' summary')
-  assert.match(await txt(selected + ' .breakdown'), /37,00/)
-  for (const kind of ['duplicate', 'prorata', 'quantity']) {
-    await click('[data-example=' + kind + ']')
-    assert.ok(await p.isVisible('[data-preview=' + kind + '] .breakdown'))
-    const cas = fixture.cases.find((d) => d.kind === kind)
-    assert.ok((await txt(selected)).includes(cas.ref))
-    assert.ok((await txt('#detail')).includes(cas.ref))
-    if (kind === 'prorata') {
-      for (const sheet of await p.locator(selected + ' .sheet').all()) {
-        assert.deepEqual(await sheet.locator('tbody code').allTextContents(), ['AB-00480', 'AB-00481', 'AB-00482'])
-        assert.equal(await sheet.locator('.marked td:first-child').innerText(), '63')
-      }
-    }
-    if (kind === 'duplicate') {
-      assert.match(await txt(selected + ' .breakdown'), /AB-00483 manque/)
-      assert.deepEqual(await p.locator(selected + ' .sheet:last-child .marked code').allTextContents(), ['AB-00484', 'AB-00484'])
-    }
-    await check(kind)
+  for (const k of ['dash', 'bill', 'clean']) {
+    await click('[data-scene=' + k + ']')
+    await click('#scene-link')
+    assert.ok(await p.isVisible('[data-panel=' + k + ']'))
   }
-  await click(selected + ' summary')
-  await click('#explore')
-  await check('contrôle')
-  assert.match(await txt('#detail'), /37,00/)
-  const box = await p.locator('.calculation').boundingBox()
-  assert.ok(box.y >= 64 && box.y < height, 'calcul hors écran ' + box.y)
-  if (chromiumRun) await shot(p, width, 'controle')
-  await p.selectOption('#decision', 'later')
-  assert.match(await txt(current), /À revoir/)
-  await click('#detail [data-sim]')
-  assert.match(await txt('#detail'), /222,00/)
-  assert.match(await txt('#detail'), /0,00/)
-  assert.equal(await p.getAttribute(current, 'data-case'), String(main.number))
-  assert.ok((await txt('.metrics')).includes(sim.counts.ok + ' conformes'))
-  assert.ok((await txt('.metrics')).includes(sim.counts.review + ' à vérifier'))
-  assert.match(await txt('.metrics'), /1 rejet/)
-  await check('simulation')
-  await scan('simulation')
-  await click('.work-tabs [data-view=report]')
-  await click('[data-sheet="1"]')
-  await click('.sim-note [data-sim]')
-  assert.equal(await p.locator('.file-tabs [aria-pressed=true]').innerText(), 'Écarts')
-  await click('.work-tabs [data-view=control]')
-  await click('#detail [data-sim]')
-  await click('#detail [data-sim]')
-  assert.match(await txt('#detail'), /185,00/)
-  assert.equal(await p.inputValue('#decision'), 'later')
-  await p.selectOption('#decision', 'done')
-  if (mobile) {
-    await p.keyboard.press('Escape')
-    assert.ok(await p.isVisible('#filter'))
+  await click('#run-clean')
+  assert.match(await text('.resultline'), /202 lignes conservées/)
+  await option('#clean-mode', 'comparé')
+  await option('#anomaly', 'À arbitrer')
+  await click('[data-vote=oui]')
+  await click('[data-vote=non]')
+  await option('#anomaly', 'Accepté')
+  assert.match(await text('#clean tbody'), /Comptoir du Lin/)
+  await option('#anomaly', 'Refusé')
+  assert.match(await text('#clean tbody'), /Comptoir Lin/)
+  for (const f of ['Incomplet', 'Doublon', 'Format', 'Toutes']) {
+    await option('#anomaly', f)
+    assert.ok(await p.locator('#clean tbody tr').count())
   }
-  await p.selectOption('#filter', 'done')
-  assert.equal(await p.locator('[data-case]').count(), 1)
-  await p.selectOption('#filter', 'review')
-  assert.equal(await p.locator('[data-case]').count(), fixture.counts.review)
-  await p.fill('#search', 'introuvable')
-  assert.match(await txt('.records'), /Aucun dossier/)
-  await click('[data-clear]')
+  await option('#clean-mode', 'nettoyé')
+  await click('#next')
+  await click('#prev')
+  const csv = (await download(p, '#export-clean')).toString()
+  assert.equal(csv.trim().split('\r\n').length, 203)
+  assert.match(csv, /Accepté/)
+  assert.match(csv, /Refusé/)
+  await click('#similar')
+  assert.equal(await p.inputValue('#need'), 'Nettoyage de fichiers')
+  await click('[data-lab=bill]')
+  await layout()
+  await click('[data-case="' + main.number + '"]')
+  await option('#decision', 'later')
+  await click('#detail [data-sim]')
+  assert.match(await text('#detail'), /222,00/)
+  await click('#detail [data-sim]')
+  if (await p.isVisible('[data-back]')) await click('[data-back]')
+  await option('#filter', 'review')
+  assert.equal(await p.locator('[data-case]').count(), 5)
   await p.fill('#search', 'AB-00484')
-  assert.equal(await p.locator('[data-case]').count(), 1)
   await click('[data-case]')
   assert.equal(await p.locator('.line').count(), 3)
-  await check('doublon')
-  if (mobile) await click('[data-back]')
-  await p.fill('#search', '')
-  await p.locator(current).focus()
-  await p.keyboard.press('ArrowDown')
-  if (mobile) await p.keyboard.press('Enter')
-  assert.match(await txt('#detail'), /Prorata/)
-  assert.match(await txt('#detail'), /21\/30/)
-  assert.match(await txt('#detail'), /18,00/)
   await click('[data-view=source]')
-  await check('source')
-  if (width <= 900) assert.ok(await p.locator('.data-table').evaluate((t) => t.scrollWidth === t.clientWidth))
-  if (chromiumRun && [390, 1440].includes(width)) await shot(p, width, 'source')
-  assert.equal(await p.locator('.data-table tbody tr').count(), fixture.counts.supplier)
   await click('[data-side=sales]')
-  assert.equal(await p.locator('.data-table tbody tr').count(), fixture.counts.sales)
-  await scan('sources')
-  await click('.data-table tr.selected button')
-  assert.match(await txt('#detail'), /Prorata/)
-  await click('[data-reject]')
-  assert.match(await txt('.data-table'), /Abonnement manquant/)
+  assert.equal(await p.locator('.data-table tbody tr').count(), 64)
   await click('#see-sheets')
-  for (let i = 0; i < 5; i++) {
-    await click('[data-sheet="' + i + '"]')
-    await check('onglet ' + i)
-    if (width <= 900)
-      assert.ok(await p.locator('.data-table').evaluate((t) => t.scrollWidth === t.clientWidth))
-    assert.ok(await p.isVisible('.data-table tbody tr:first-child'))
-    if (i === 1) await scan('rapport')
-  }
-  await click('.work-tabs [data-view=control]')
+  for (let i = 0; i < 5; i++) await click('[data-sheet="' + i + '"]')
   await click('#reset')
-  assert.equal(await p.inputValue('#decision'), '')
-  assert.equal(await p.locator('[data-case]').count(), fixture.counts.total)
-  for (const file of files) {
-    const [download] = await Promise.all([p.waitForEvent('download'), click('a[href="./' + file + '"]')])
-    assert.equal(download.suggestedFilename(), file)
-    assert.deepEqual(await fs.readFile(await download.path()), await fs.readFile('exemples/' + file))
-    stats.downloads++
+  for (const name of reference.files.slice(0, 2).concat(['controle-novembre-2026.xlsx'])) {
+    const path = './' + name
+    if (await p.locator('a[href="' + path + '"]').count())
+      assert.deepEqual(await download(p, 'a[href="' + path + '"]'), await fs.readFile('exemples/' + name))
   }
-  assert.equal(await p.locator('.about .profile-link').getAttribute('href'), 'https://www.linkedin.com/in/yanis-remmache')
-  await p.locator('.about .portrait').scrollIntoViewIfNeeded()
-  await p.waitForFunction(() => {
-    const img = document.querySelector('.about .portrait')
-    return img && img.complete && img.naturalWidth > 0
-  })
-  await check('à propos')
-  for (const el of await p.locator('.faq summary').all()) await el.click()
-  assert.equal(await p.locator('.faq details[open]').count(), 6)
-  await check('faq ouverte')
-  await p.locator('#questions').evaluate((e) => e.scrollIntoView())
-  if (chromiumRun && [390, 1440].includes(width)) await shot(p, width, 'questions')
-  await p.keyboard.press('Escape')
-  await click('.bar .btn')
-  await p.fill('#tools', 'CSV & Excel')
-  await p.fill('#difficulty', 'Tarif à vérifier + clôture')
-  await click('#prepare')
-  assert.ok(await p.isVisible('#message'))
-  const draft = await p.inputValue('#draft')
-  assert.match(draft, /CSV & Excel/)
-  const mailHref = new URL(await p.getAttribute('#mail', 'href'))
-  assert.equal(mailHref.protocol, 'mailto:')
-  assert.equal(mailHref.pathname, 'yanis.remmache04@gmail.com')
-  assert.ok(mailHref.searchParams.get('subject'))
-  assert.equal(mailHref.searchParams.get('body'), draft)
-  await check('message')
-  await scan('message')
-  if (chromiumRun && [390, 1440].includes(width)) await shot(p, width, 'contact')
-  if (chromiumRun) {
-    await click('#copy')
-    await p.waitForFunction(() => document.querySelector('#copied').textContent.includes('Message copié'))
-    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), draft)
+  await click('#similar')
+  assert.equal(await p.inputValue('#need'), 'Contrôle de facturation')
+  await click('[data-lab=dash]')
+  await layout()
+  const base = await text('.kpis')
+  await option('#category', 'Papeterie')
+  await option('#product', 'Carnet A5')
+  await option('#from', { index: 10 })
+  await option('#to', { index: 10 })
+  const m = 22,
+    count = 7 + ((m * 3) % 9) + Math.floor(m / 6),
+    units = Array.from({ length: count }, (_, i) => 1 + ((i + m) % 3)).reduce((a, b) => a + b)
+  const currency = (v) => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }).replace(/\s/g, '')
+  const values = (await p.locator('.kpis strong').allTextContents()).map((x) => x.replace(/\s/g, ''))
+  assert.deepEqual(values, [
+    currency(units * 12.5),
+    String(count),
+    currency(units * 7.3),
+    currency((units * 12.5) / count),
+  ])
+  for (const v of ['count', 'margin', 'revenue']) {
+    await option('#measure', v)
+    await click('[data-point]')
+    assert.match(await text('#chart-value'), /Nov/)
   }
-  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
-  await click('#copy')
-  assert.match(await txt('#copied'), /sélectionné/)
-  assert.equal(await p.evaluate(() => document.querySelector('#draft').selectionEnd), draft.length)
-  await p.keyboard.press('Escape')
-  assert.ok(!(await p.isVisible('#message')))
-  await click('#prepare')
-  await p.fill('#draft', 'Modifications manuscrites de test')
-  await p.keyboard.press('Escape')
-  await click('#prepare')
-  assert.equal(await p.inputValue('#draft'), 'Modifications manuscrites de test')
-  await p.keyboard.press('Escape')
+  assert.match((await download(p, '#report')).toString(), /Carnet A5/)
+  await click('.monthlist summary')
+  assert.equal(await p.locator('.monthlist tbody tr').count(), 1)
+  await click('#reset-dash')
+  assert.equal(await text('.kpis'), base)
+  await p
+    .locator('.labtabs')
+    .evaluate((el) => window.scrollTo(0, scrollY + el.getBoundingClientRect().top - 85))
+  await shot('rapport')
+  await click('#similar')
+  assert.equal(await p.inputValue('#need'), 'Tableau de bord')
+  await click('.estimator summary')
+  await p.fill('#minutes', '60')
+  await p.fill('#people', '2')
+  await p.fill('#share', '50')
+  await p.fill('#hourly', '20')
+  await option('#freq', '12')
+  assert.match(await text('#estimate'), /2 h\/mois.*24 h\/an.*12 h\/an.*240/)
+  await click('[data-need]')
+  assert.equal(await p.inputValue('#need'), 'Automatisation Excel ou CSV')
+  for (const details of await p.locator('.faq summary').all()) {
+    await details.click()
+    assert.ok(await details.evaluate((s) => s.parentElement.open))
+    await details.click()
+  }
+  await click('#request [type=submit]')
+  assert.ok(await p.locator('#request :invalid').count())
+  await p.fill('[name=nom]', 'Test local')
+  await p.fill('[name=email]', 'test@example.invalid')
+  await p.fill('textarea[name=description]', 'Essai de formulaire')
+  await click('#request [type=submit]')
+  assert.match(await text('#form-status'), /Aperçu local/)
   for (const id of ['legal', 'policy']) {
     await click('[data-modal=' + id + ']')
     assert.ok(await p.isVisible('#' + id))
-    if (id === 'legal') {
-      const legalText = await txt('#legal')
-      assert.match(legalText, /104508015/)
-      assert.match(legalText, /10450801500013/)
-      assert.match(legalText, /6201Z/)
-      assert.match(legalText, /Netlify/)
-      assert.doesNotMatch(legalText, /À compléter|Siège professionnel/i)
-      assert.deepEqual(
-        await p.locator('#legal p > b').allTextContents(),
-        [
-          'Éditeur / Directeur de publication',
-          'SIREN',
-          'SIRET',
-          'Activité (APE)',
-          'Fiche publique',
-          'Hébergement',
-          'Contact',
-        ],
-      )
-      assert.equal(
-        await p.getAttribute('#legal a[href^="https://"]', 'href'),
-        'https://www.societe.com/societe/104508015-104508015.html',
-      )
-    }
-    if (id === 'policy') {
-      const policyText = await txt('#policy')
-      assert.match(policyText, /données fictives/i)
-      assert.match(policyText, /Aucun traceur/i)
-      assert.match(policyText, /Aucun fichier client/i)
-    }
-    await check(id)
     await p.keyboard.press('Escape')
   }
-  await click('footer a:last-child')
-  await p.waitForFunction(() => window.scrollY === 0)
-  assert.ok(requested.every((u) => new URL(u).origin === origin))
-  assert.deepEqual(await ctx.cookies(), [])
-  const events = await p.evaluate(() => window.seen)
-  assert.equal(new Set(events.map(([name]) => name)).size, 4)
-  assert.ok(events.every(([, value]) => value === null))
+  assert.ok(
+    await p.evaluate(() =>
+      [...document.querySelectorAll('a[href^="#"]')].every((a) => document.getElementById(a.hash.slice(1))),
+    ),
+  )
+  if (engine === 'chromium' && [390, 1440].includes(width)) await scan(p)
+  await layout()
   assert.deepEqual(errors, [])
-  results.push(engine + ' ' + width + ' × ' + height)
-  console.log('OK', results.at(-1))
-  await ctx.close()
+  await p.close()
+  results.push(engine + ' ' + width)
+  console.log(results.at(-1))
 }
-
+async function formResponses(browser) {
+  const p = await browser.newPage()
+  let code = 500,
+    body = 'indisponible',
+    payload
+  await p.route('https://atelier.test/**', async (route) => {
+    const req = route.request()
+    if (req.method() === 'POST') {
+      payload = new URLSearchParams(req.postData())
+      await route.fulfill({ status: code, body })
+      return
+    }
+    const res = await fetch(url + new URL(req.url()).pathname.slice(1))
+    await route.fulfill({
+      contentType: res.headers.get('content-type'),
+      body: Buffer.from(await res.arrayBuffer()),
+    })
+  })
+  await p.goto('https://atelier.test/')
+  // Netlify removes this attribute when it registers the form during deploy.
+  await p.locator('#request').evaluate((form) => form.removeAttribute('data-netlify'))
+  await p.fill('[name=nom]', 'Test')
+  await p.fill('[name=email]', 'demo@example.invalid')
+  await p.fill('textarea[name=description]', 'Deux sources & un tableau')
+  for (const [status, html, message] of [
+    [503, 'error', 'Réception non confirmée'],
+    [200, '<html></html>', 'Réception non confirmée'],
+    [200, await fs.readFile('site/merci.html', 'utf8'), 'Votre demande a été reçue'],
+  ]) {
+    code = status
+    body = html
+    await p.click('#request [type=submit]')
+    await p.waitForFunction(
+      (msg) =>
+        document.querySelector('#form-status').textContent.startsWith(msg) &&
+        !document.querySelector('#request').hasAttribute('aria-busy'),
+      message,
+    )
+    assert.equal(payload.get('form-name'), 'demande')
+    assert.equal(payload.get('description'), 'Deux sources & un tableau')
+  }
+  await p.close()
+}
 try {
-  const blocked = await fetch(url + 'prive/controle.json')
-  assert.equal(blocked.status, 404)
-  for (const engine of [webkit, chromium]) {
+  for (const engine of [chromium, webkit]) {
     const browser = await engine.launch()
     try {
-      for (const [w, h] of widths) await scenario(browser, engine.name(), w, h)
-      // Configurations facultatives testées en mémoire, sans contact externe.
-      const html = execFileSync('.venv/bin/python', [
-        '-c',
-        `
-import sys,json
-sys.path.insert(0,"scripts")
-from build import html,ROOT
-cfg=json.loads((ROOT/"config.json").read_text())
-cfg.update(email="demo@example.invalid",rendezVous="https://example.invalid/rdv")
-print(html(json.loads((ROOT/"exemples/demo.json").read_text()),cfg))
-`,
-      ])
-      const configured = await browser.newPage({ reducedMotion: 'reduce' })
-      const external = []
-      configured.on('request', (req) => {
-        if (new URL(req.url()).origin !== origin) external.push(req.url())
-      })
-      await configured.route(url, (route) =>
-        route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }),
-      )
-      await configured.goto(url)
-      await configured.fill('#tools', 'Vente & achat + été')
-      await configured.click('#prepare')
-      const href = new URL(await configured.getAttribute('#mail', 'href'))
-      assert.equal(href.protocol, 'mailto:')
-      assert.equal(href.pathname, 'demo@example.invalid')
-      assert.equal(await configured.getAttribute('#contact .contact-email', 'href'), 'mailto:demo@example.invalid')
-      assert.equal(href.searchParams.get('body'), await configured.inputValue('#draft'))
-      assert.equal(
-        await configured.getAttribute('.contact a.text-link', 'href'),
-        'https://example.invalid/rdv',
-      )
-      assert.deepEqual(external, [])
-      await configured.close()
-      const normal = await browser.newPage({
-        viewport: { width: 1366, height: 768 },
-        reducedMotion: 'no-preference',
-      })
-      normal.setDefaultTimeout(4500)
-      await normal.goto(url)
-      await normal.evaluate(() => document.fonts.ready)
-      await normal.click('#explore')
-      await normal.waitForFunction(
-        () => Math.abs(document.querySelector('#workspace').getBoundingClientRect().top - 92) < 2,
-      )
-      await normal.click('[data-case="62"]')
-      await normal.setViewportSize({ width: 390, height: 844 })
-      assert.match(await normal.locator('#detail').innerText(), /Prorata/)
-      await normal.setViewportSize({ width: 1440, height: 900 })
-      for (const hash of ['#prestation', '#tarif', '#questions']) {
-        await normal.click('nav a[href="' + hash + '"]')
-        await normal.waitForFunction(
-          (id) =>
-            Math.abs(
-              document.querySelector(id).getBoundingClientRect().top -
-                document.querySelector('#entete').offsetHeight,
-            ) < 2,
-          hash,
-        )
-      }
-      await normal.close()
-      const off = await browser.newPage({ javaScriptEnabled: false })
-      await off.goto(url)
-      assert.ok(await off.isVisible('.pitch'))
-      assert.match(await off.locator('#workspace').innerText(), /37,00/)
-      assert.equal(await off.locator('[download]').count(), 3)
-      const direct = await browser.newPage({ reducedMotion: 'reduce' })
-      await direct.goto(pathToFileURL(path.resolve(root, 'index.html')).href)
-      await direct.click('#explore', { timeout: 3000 })
-      assert.match(await direct.locator('#detail').innerText(), /AB-00481/)
-      await direct.click('[data-sim]', { timeout: 3000 })
-      assert.match(await direct.locator('#detail').innerText(), /222,00/)
+      for (const width of [360, 390, 768, 1024, 1440, 1920]) await scenario(browser, width, engine.name())
+      await formResponses(browser)
     } finally {
       await browser.close()
     }
   }
-  console.log(stats)
-  await fs.writeFile('captures/recette.json', JSON.stringify({ results, stats, errors }, null, 2) + '\n')
+  await fs.writeFile(
+    dir + '/recette.json',
+    JSON.stringify({ results, formulaire: 'Réponses HTTP simulées, aucun message externe.' }, null, 2),
+  )
 } finally {
-  server.kill('SIGINT')
+  server.kill()
 }

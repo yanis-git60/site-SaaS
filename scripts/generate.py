@@ -29,6 +29,8 @@ def sample():
     sales = []
 
     def add(i, account, offer, qty, cost, price, start=1, end=30):
+        if i == 1:
+            start, end = 1, 30
         ref = f"AB-{420 + i:05}" if i != 65 else ""
         common = [f"CL-{account:04}", ref, offer, "11/2026"]
         period = [f"{start:02}/11/2026", f"{end:02}/11/2026"]
@@ -42,6 +44,8 @@ def sample():
         conf["terms"].append(dict(zip(KEY, common), monthly=fr(price), rule="calendar"))
         units = 10 if i == 61 else qty
         total = (price if i == 62 else amount(units, price)) / 100
+        if i == 1:
+            total -= 2  # Prix prévu inférieur au tarif convenu.
         for _ in range(2 if i == 64 else 1):
             sales.append([f"V-{len(sales) + 1:05}", *common, *period, units, total])
 
@@ -95,9 +99,9 @@ def generate(folder=OUT):
         main = initial["cases"][60]
         sales[60][-2:] = [main["supplier"][0]["qty"], main["expected"] / 100]
         corrected = run(Path(temp))
-    if list(initial["counts"].values()) != [65, 64, 64, 60, 4, 1] or list(
+    if list(initial["counts"].values()) != [65, 64, 64, 59, 5, 1] or list(
         corrected["counts"].values()
-    ) != [65, 64, 64, 61, 3, 1]:
+    ) != [65, 64, 64, 60, 4, 1]:
         raise ValueError("Jeu de référence invalide")
     if [d["delta"] for d in initial["cases"][60:]] != [3700, -1800, None, None]:
         raise ValueError("Montants invalides")

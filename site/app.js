@@ -15,7 +15,6 @@ const review = (d) => d.kind !== 'ok'
 const state = {
   view: 'control',
   number: main.number,
-  hero: 'quantity',
   filter: 'all',
   search: '',
   corrected: false,
@@ -45,16 +44,8 @@ const normalize = (s) =>
 const role = (a, b) => ' aria-pressed="' + (a === b) + '"'
 const work = $('#workspace')
 
-function hero() {
-  const show = state.corrected && state.hero === 'quantity' ? 'simulation' : state.hero
-  for (const el of all('[data-example]')) el.setAttribute('aria-pressed', el.dataset.example === state.hero)
-  for (const el of all('[data-preview]')) el.hidden = el.dataset.preview !== show
-}
 function pick(n) {
   state.number = n
-  const kind = find(n).kind
-  if (['quantity', 'duplicate', 'prorata'].includes(kind)) state.hero = kind
-  hero()
 }
 function exam(n, mobile = true) {
   pick(n)
@@ -216,7 +207,7 @@ function sourceView() {
   ].sort((a, b) => a.line - b.line)
   const prefs = side === 'sales'
   const headers = prefs
-    ? ['Ligne', 'Code client', 'Contrat', 'Service', 'Mois facturé', 'Début', 'Fin', 'Qté prévue', 'Total HT']
+    ? ['N° ligne de vente', 'Code client', 'Contrat', 'Service', 'Mois facturé', 'Début', 'Fin', 'Qté prévue', 'Total HT']
     : [
         'N° opération',
         'Compte final',
@@ -305,12 +296,8 @@ function reportView() {
           ['Conformes', c.ok],
           ['À vérifier', c.review],
           ['Rejets hors dossiers', c.rejected],
-          ...alerts
-            .filter((d) => d.delta)
-            .map((d) => [
-              d.delta > 0 ? 'Exposition théorique HT' : 'Excédent potentiel HT',
-              euro(Math.abs(d.delta)),
-            ]),
+          ['Exposition théorique HT', euro(alerts.reduce((sum,d)=>sum + Math.max(0,d.delta || 0),0))],
+          ['Excédent potentiel HT', euro(alerts.reduce((sum,d)=>sum + Math.max(0,-d.delta || 0),0))],
           ['Montants à confirmer', alerts.filter((d) => d.delta === null).length],
         ],
       ),
@@ -389,7 +376,6 @@ work.addEventListener('click', (e) => {
     const here = btn.closest('#detail')
     state.corrected = !state.corrected
     if (here && (state.filter === 'review' || state.filter === 'ok')) state.filter = 'all'
-    hero()
     draw()
     if (here) {
       const target = $('#detail [data-sim]')
@@ -435,35 +421,7 @@ work.addEventListener('click', (e) => {
     $('[data-side][aria-pressed=true]').focus({ preventScroll: true })
   }
 })
-all('[data-example]').forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      const opened = $('[data-preview]:not([hidden]) details').open
-      exam(data.cases.find((d) => d.kind === btn.dataset.example).number)
-      const visible = $('[data-preview]:not([hidden]) details')
-      visible.open = opened
-      announce(
-        visible.closest('.example').querySelector('.mark-note').innerText +
-          ' · ' +
-          visible.querySelector('summary').innerText,
-      )
-    }),
-)
 $('#reset').onclick = reset
-all('a[href="#demo"]').forEach((el) =>
-  el.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-    event('ouverture')
-    if (el.id === 'explore' || el.dataset.show) {
-      e.preventDefault()
-      if (el.id === 'explore') state.corrected = false
-      exam(+el.dataset.show || main.number)
-      if (location.hash !== '#demo') history.pushState(null, '', '#demo')
-      $('#detail').focus({ preventScroll: true })
-      ;(media.matches ? $('#detail') : work).scrollIntoView()
-    } else $('#titre-demo').focus({ preventScroll: true })
-  }),
-)
 $('#see-sheets').onclick = () => {
   state.view = 'report'
   draw()
@@ -515,61 +473,4 @@ all('dialog').forEach((d) => {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close()
   })
 })
-const draft = $('#draft'),
-  feedback = $('#copied')
-function edit() {
-  feedback.textContent = 'Aucun message n’a été envoyé.'
-  if ($('#mail'))
-    $('#mail').href =
-      'mailto:' +
-      $('#mail').dataset.address +
-      '?subject=' +
-      encodeURIComponent('Démo de 15 minutes · Contrôle de facturation') +
-      '&body=' +
-      encodeURIComponent(draft.value)
-}
-draft.oninput = edit
-$('#request').onsubmit = (e) => {
-  e.preventDefault()
-  $('#prepare').click()
-}
-let lastInputs = null
-$('#prepare').onclick = () => {
-  const tools = $('#tools').value.trim(),
-    problem = $('#difficulty').value.trim()
-  const more = [tools ? 'Je travaille avec ' + tools + '.' : '', problem ? problem : '']
-    .filter(Boolean)
-    .join('\n')
-  const source = JSON.stringify([tools, problem])
-  if (source !== lastInputs) {
-    lastInputs = source
-    draft.value =
-      'Bonjour ' +
-      $('#request').dataset.firstname +
-      ',\n\nJe souhaite voir une démonstration de 15 minutes du contrôle de facturation sur des données fictives.\n\n' +
-      (more ? more + '\n\n' : '') +
-      'Quelles sont vos disponibilités ?\n\nMerci et à bientôt.'
-  }
-  edit()
-  $('#message').showModal()
-  draft.style.height = 'auto'
-  draft.style.height = Math.min(draft.scrollHeight + 3, innerHeight * 0.42) + 'px'
-  draft.scrollTop = 0
-  event('preparation')
-}
-$('#copy').onclick = async () => {
-  if (!draft.value.trim()) {
-    feedback.textContent = 'Rédigez un message avant de le copier. Aucun envoi effectué.'
-    return
-  }
-  try {
-    await navigator.clipboard.writeText(draft.value)
-    feedback.textContent = 'Message copié. Aucun message n’a été envoyé.'
-  } catch {
-    draft.focus()
-    draft.select()
-    feedback.textContent =
-      'Texte sélectionné. Copiez-le avec ⌘ C, Ctrl C ou le menu Copier de votre appareil. Aucun envoi effectué.'
-  }
-}
 draw()

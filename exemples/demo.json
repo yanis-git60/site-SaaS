@@ -3,8 +3,8 @@
     "supplier": 65,
     "sales": 64,
     "total": 64,
-    "ok": 60,
-    "review": 4,
+    "ok": 59,
+    "review": 5,
     "rejected": 1
   },
   "cases": [
@@ -23,10 +23,10 @@
           "ref": "AB-00421",
           "offer": "Courrier Plus",
           "month": "11/2026",
-          "start": "15/11/2026",
-          "end": "25/11/2026",
+          "start": "01/11/2026",
+          "end": "30/11/2026",
           "qty": 24,
-          "amount": 4224
+          "amount": 11520
         }
       ],
       "sales": [
@@ -39,27 +39,27 @@
           "ref": "AB-00421",
           "offer": "Courrier Plus",
           "month": "11/2026",
-          "start": "15/11/2026",
-          "end": "25/11/2026",
+          "start": "01/11/2026",
+          "end": "30/11/2026",
           "qty": 24,
-          "amount": 6952
+          "amount": 18760
         }
       ],
       "number": 1,
       "price": 790,
-      "expected": 6952,
-      "delta": 0,
-      "direction": "Montant conforme",
-      "active": 11,
+      "expected": 18960,
+      "delta": 200,
+      "direction": "Prévu inférieur",
+      "active": 30,
       "days": 30,
       "diff": 0,
-      "kind": "ok",
-      "label": "Conforme",
-      "rule": "Le contrat prévoit un prorata au jour calendaire, du 15/11/2026 au 25/11/2026 inclus, sur 30 jours.",
-      "formula": "11/30 × 24 × 7,90 € = 69,52 € HT · Écart de 0,00 €",
-      "reason": "Les dates, les quantités et le montant prévu concordent avec la règle de vente.",
-      "question": "Une exception contractuelle reste-t-elle à prendre en compte ?",
-      "status": "Conforme"
+      "kind": "amount",
+      "label": "Montant différent",
+      "rule": "Je compare les quantités sur la même période, au tarif de vente de 7,90 € HT par licence et par mois.",
+      "formula": "24 × 7,90 € = 189,60 € HT attendus · 187,60 € HT prévus",
+      "reason": "Le montant prévu est inférieur de 2,00 € HT au montant attendu.",
+      "question": "Une remise est-elle prévue ?",
+      "status": "À vérifier"
     },
     {
       "account": "CL-0003",
@@ -3420,8 +3420,8 @@
       "supplier": 65,
       "sales": 64,
       "total": 64,
-      "ok": 61,
-      "review": 3,
+      "ok": 60,
+      "review": 4,
       "rejected": 1
     },
     "case": {

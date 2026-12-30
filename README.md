@@ -1,8 +1,6 @@
-# Contrôle de facturation de Yanis Remmache
+# FluxExact · Automatisation pour TPE et PME
 
-Une mission de rapprochement à 149 € HT, en paiement unique. Le site et les fichiers fournis utilisent uniquement des données fictives de novembre 2026.
-
-![Aperçu de la comparaison](site/partage.png)
+La page présente trois ateliers interactifs sur données fictives. La version de production de départ est conservée au tag Git `sauvegarde-avant-ateliers-0a3c119`. La branche locale `ateliers-pme` sert à la validation.
 
 ## Découvrir le site sur Mac
 
@@ -19,7 +17,7 @@ cd "$HOME/Desktop/Site SaaS"
 
 Ouvrir [la démo](http://127.0.0.1:4173/) sur le même Mac. Le serveur écoute exclusivement sur la boucle locale. Arrêt avec Ctrl C dans le terminal qui l’a lancé. Si le port est déjà utilisé, ouvrir la prévisualisation existante ou choisir `PORT=4174 ./projet demo` et ouvrir [le port 4174](http://127.0.0.1:4174/).
 
-**Parcours conseillé** — Cliquer sur « Explorer l’exemple », comparer la ligne 62, marquer le dossier puis simuler la correction. Annuler, ouvrir les autres écarts et afficher « Rapport Excel ». Les statuts sont temporaires. Fermer puis rouvrir le message préserve vos modifications dans l’onglet tant que les deux champs de départ restent identiques. Recharger la page ou utiliser « Réinitialiser » pour retrouver l’état d’origine. Les téléchargements correspondent toujours à la clôture initiale.
+**Parcours conseillé** — Lancez le nettoyage, filtrez les cas « À arbitrer », puis acceptez un rapprochement. Passez au contrôle de facturation pour simuler une correction. Le tableau de bord permet ensuite de comparer une catégorie ou un produit sur la période choisie. « J’aimerais un outil similaire » présélectionne la prestation dans le formulaire.
 
 ## Fichiers utiles
 
@@ -74,10 +72,11 @@ node tests/partage.mjs
 
 ## Les contrôles métier
 
-La graine est 202611. Le générateur crée 60 dossiers conformes et les cas ci-dessous. L’écart signé en centimes représente le montant attendu à la vente moins la préfacturation. Le coût d’achat sert de contexte et une marge normale est admise.
+La graine est 202611. Le générateur crée 59 dossiers conformes et les cas ci-dessous. L’écart signé en centimes représente le montant attendu à la vente moins la préfacturation. Le coût d’achat sert de contexte et une marge normale est admise.
 
 | Dossier | Source et préfacturation | Décision |
 |---|---|---|
+| 1 · AB-00421 | Tarif de vente et préfacturation | 2 € HT de différence à examiner |
 | 61 · AB-00481 · CL-0017 | L62 des deux fichiers. Achat de 12 pour 158,40 € HT. Prévision de 10 pour 185,00 € HT. Vente mensuelle à 18,50 € HT | (12 − 10) × 18,50 € = 37,00 € HT d’exposition théorique. Chercher une licence interne, une gratuité ou un forfait |
 | 62 · AB-00482 | L63 des deux fichiers. 10 au 30 novembre inclus, 21 jours sur 30, 60 € HT par mois | 42 € attendus contre 60 € prévus. Excédent potentiel de 18 € HT. Vérifier la convention |
 | 63 · AB-00483 | Fournisseur L64, sans contrepartie | Vérifier le rattachement au compte. Aucun montant déduit |
@@ -149,22 +148,23 @@ Le classeur restitue le contrôle à la date d’exécution. La synthèse contie
 - `scripts/inputs.py` lit, valide et normalise. `checks.py` rapproche et qualifie. `generate.py` produit le jeu et la copie corrigée.
 - `scripts/workbook.py` remplit les modèles Excel de `scripts/modeles/` en Open XML, ajoute les filtres et volets figés et rouvre les valeurs avec openpyxl. Les modèles proviennent de `scripts/atelier/modeles.mjs`, un outil de conception pour le runtime Codex avec Artifact Tool. Les modèles nécessaires sont fournis, la génération habituelle est autonome.
 - `scripts/build.py` génère l’HTML et intègre le JSON issu des seuls exemples dans `demo.js`. Aucun parcours de répertoire privé. `scripts/serve.py` sert uniquement les fichiers autorisés sur 127.0.0.1.
-- Les ancres sont `#demo`, `#fichiers`, `#prestation`, `#tarif`, `#questions` et `#contact`. Le texte, la première comparaison et les téléchargements restent disponibles sans JavaScript.
-- Les événements DOM `controle:ouverture`, `controle:examen`, `controle:telechargement` et `controle:preparation` sont sans données personnelles et sans transmission. Ils signalent des interactions. Ils ne mesurent ni rendez-vous reçu ni vente.
+- `site/atelier.js` crée le fichier de commandes fictives et le registre de ventes et de stock. Les filtres, exports et indicateurs utilisent les mêmes lignes. Le nettoyage conserve les lignes incomplètes pour examen. Le stock est celui du dernier mois sélectionné. Les commandes de cet exemple sont mono-produit. La comparaison utilise une période de même durée, avec un historique 2025.
+- `site/app.js` gère les contrôles de facturation et leurs sources. Les simulations dans la page sont temporaires. Le rapport Excel reflète la clôture initiale.
 
-## Recette réalisée
+## Recette et publication
 
-Les [résultats navigateur](captures/recette.json) et les captures sont locaux. Les largeurs testées sont 1440, 1366, 1024, 768, 390 et 360 px, dans Chromium et WebKit. Les essais couvrent les filtres, les cas, la correction et son annulation, les statuts, les onglets, les FAQ, la navigation clavier, le focus, Échap, la réduction des animations, le contact, les liens locaux et les téléchargements. La copie a été vérifiée dans Chromium. La sélection manuelle a été testée dans les deux moteurs. Les options de courriel et de réservation ont été vérifiées en mémoire sans ouvrir les liens externes.
+Les [captures et résultats](captures/ateliers) couvrent Chromium et WebKit sur des fenêtres de 360, 390, 768, 1024, 1440 et 1920 pixels. Les essais du formulaire utilisent des réponses HTTP contrôlées. La réception dans la boîte professionnelle doit être testée sur Netlify.
 
-- 18 tests Python. Reconstruction isolée réussie. Contrôle du classeur par réouverture et vérification de la synthèse après recalcul avec Artifact Tool.
-- 12 parcours navigateur, 180 contrôles de disposition et 36 téléchargements comparés octet par octet. Aucun débordement horizontal de la page, aucune erreur de console ni requête externe observée dans ces parcours.
-- 10 analyses axe-core sur cinq états en 1440 et 390 px, sans violation détectée pour les règles WCAG 2.0 et 2.1 A/AA exécutées. Les contrastes mesurés dans Chromium et WebKit sont de 13,58 pour 1 sur le titre, 6,91 pour 1 sur le texte courant, 8,41 pour 1 sur le bouton principal et l’annotation manuscrite, 7,18 pour 1 sur la mention d’exposition.
-- Les essais utilisent des tailles de fenêtre simulées. Il reste à essayer un iPhone physique, VoiceOver et Microsoft Excel natif. Aucun audit complet d’accessibilité ni test de conversion commerciale n’a été réalisé.
+Les tarifs proposés dans `config.json` sont 49 € HT pour un fichier simple, 149 € HT pour une automatisation et un devis spécifique pour un outil. Le contrôle de facturation conserve son périmètre à 149 € HT. Valider ces tarifs avant publication.
 
-## Avant toute diffusion publique
+### Configurer les demandes de contact
 
-1. Confirmer le nom, le prix et une adresse professionnelle dans `config.json`. Le champ `rendezVous` accepte un lien HTTPS facultatif. En l’état, le visiteur prépare puis copie son message. Aucun envoi ne part du site.
-2. Renseigner les mentions de l’éditeur, le statut, l’immatriculation applicable, le siège, la direction de publication et l’hébergeur. Compléter le texte de confidentialité selon les outils et traitements réellement utilisés. Faire vérifier ces éléments avant diffusion.
-3. Définir avec le client le transfert, les accès et la conservation. Le dossier ignoré par Git ne garantit ni chiffrement ni absence de synchronisation du Bureau par macOS. Vérifier les réglages de stockage avant toute donnée réelle.
-4. Après validation, choisir l’hébergement et l’URL. Mettre à jour les métadonnées de partage avec les URL absolues, vérifier la carte et les liens, retirer la directive `noindex` de la page uniquement lorsque l’indexation est souhaitée. Le serveur de prévisualisation conserve son propre en-tête de non-indexation.
-5. Relancer la recette et ne transférer que le contenu contrôlé de `dist/`. Conserver hors ligne les scripts, notes, captures et dossiers de travail.
+1. Dans le projet FluxExact sur Netlify, ouvrir **Forms**, puis **Enable form detection**.
+2. Une fois la publication autorisée, déployer la branche validée avec la commande et le dossier de sortie du fichier `netlify.toml`. Vérifier que le formulaire **demande** figure sous **Forms**.
+3. Dans **Project configuration → Notifications → Emails and webhooks → Form submission notifications**, ajouter une notification e-mail pour **demande** à l’adresse de contact de `config.json`.
+4. Envoyer un message de recette convenu sur le site hébergé. Vérifier la soumission dans **Forms → demande** puis l’arrivée de la notification dans la messagerie, y compris les indésirables. Une réponse HTTP valide confirme la prise en charge côté site. La livraison de l’e-mail dépend de la notification.
+5. Contrôler les mentions professionnelles et la durée de conservation des demandes selon les pratiques effectivement retenues. Le formulaire ne demande aucune pièce jointe.
+
+Le champ leurre sert à filtrer les robots. Le formulaire conserve la saisie lors d’une erreur et l’adresse e-mail reste accessible. En local, le message précise que la demande n’est pas envoyée.
+
+Le badge présent sur la version publique est injecté par Netlify. L’option **Powered by Netlify badge** dépend du forfait et de la date de création de l’équipe. Utiliser le réglage officiel du projet lorsque disponible. [Documentation Netlify](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/).

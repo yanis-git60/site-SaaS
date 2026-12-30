@@ -34,7 +34,7 @@ class Controle(unittest.TestCase):
     def test_trace(self):
         self.assertEqual(
             self.r["counts"],
-            dict(supplier=65, sales=64, total=64, ok=60, review=4, rejected=1),
+            dict(supplier=65, sales=64, total=64, ok=59, review=5, rejected=1),
         )
         for side, n in [("supplier", 65), ("sales", 64)]:
             seq = [r["line"] for d in self.r["cases"] for r in d[side]]
@@ -50,7 +50,8 @@ class Controle(unittest.TestCase):
         self.assertEqual(d["sales"][0]["amount"], 18500)
         self.assertEqual(d["supplier"][0]["amount"], 15840)
         self.assertEqual(d["formula"], "(12 − 10) × 18,50 € = 37,00 € HT")
-        self.assertTrue(all(d["kind"] == "ok" for d in self.r["cases"][:60]))
+        self.assertTrue(all(d["kind"] == "ok" for d in self.r["cases"][1:60]))
+        self.assertEqual(self.r["cases"][0]["kind"], "amount")
 
     def test_prorata(self):
         d = self.partial
@@ -90,7 +91,7 @@ class Controle(unittest.TestCase):
         d = self.r["simulation"]
         self.assertEqual(
             d["counts"],
-            dict(supplier=65, sales=64, total=64, ok=61, review=3, rejected=1),
+            dict(supplier=65, sales=64, total=64, ok=60, review=4, rejected=1),
         )
         self.assertEqual(d["case"]["delta"], 0)
         self.assertEqual(d["case"]["sales"][0]["amount"], 22200)
@@ -199,10 +200,10 @@ class Controle(unittest.TestCase):
         wb = load_workbook(self.folder / REPORT, data_only=True)
         self.assertEqual(
             [wb["Synthèse"][f"B{i}"].value for i in range(5, 14)],
-            [64, 60, 4, 1, 65, 64, 37, 18, 2],
+            [64, 59, 5, 1, 65, 64, 39, 18, 2],
         )
         self.assertEqual(wb["Détail"].max_row, 132)
-        self.assertEqual(wb["Écarts"].auto_filter.ref, "A4:L8")
+        self.assertEqual(wb["Écarts"].auto_filter.ref, "A4:L9")
         self.assertEqual(wb["Détail"].freeze_panes, "C5")
         self.assertEqual(
             wb["Détail"]["J5"].value.day,
@@ -250,7 +251,7 @@ class Controle(unittest.TestCase):
             "https://www.linkedin.com/in/yanis-remmache",
             "./portrait.jpg",
             "Netlify",
-            "mailto:yanis.remmache04@gmail.com?subject=",
+            "mailto:yanis.remmache04@gmail.com",
             "Aucun fichier client",
         ):
             self.assertIn(expected, page)
@@ -265,17 +266,17 @@ class Controle(unittest.TestCase):
         )
 
     def test_no_exception(self):
-        self.r["cases"] = self.r["cases"][:60]
+        self.r["cases"] = self.r["cases"][1:60]
         self.r["rejects"] = []
         self.r["counts"].update(
-            supplier=60, sales=60, total=60, ok=60, review=0, rejected=0
+            supplier=59, sales=59, total=59, ok=59, review=0, rejected=0
         )
         p = self.folder / "sans-ecart.xlsx"
         save(p, report(self.r, False), "controle")
         wb = load_workbook(p, data_only=True)
         self.assertEqual(
             [wb["Synthèse"][f"B{i}"].value for i in [6, 7, 8, 11, 12, 13]],
-            [60, 0, 0, 0, 0, 0],
+            [59, 0, 0, 0, 0, 0],
         )
         wb.close()
 
